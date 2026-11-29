@@ -5,6 +5,7 @@ import { useAppleLogin } from '../features/auth/hooks/useAppleLogin'
 import { useGuestLogin } from '../features/auth/hooks/useGuestLogin'
 import { loadAppleSdk } from '../shared/lib/appleSignIn'
 import bgImage from '../assets/main/img_bgd.png'
+import { StickerLogo } from '../features/auth/components/StickerLogo'
 
 function AppleIcon() {
   return (
@@ -84,10 +85,7 @@ export default function LoginPage({ onAppleLogin, onGoogleLogin, onGuestLogin }:
         <div className="login-swirl" />
       </div>
       <div className="relative flex flex-1 flex-col items-center pt-[214px]">
-        <h1 className="text-[45px] leading-[150%] font-bold text-gray-800">
-          <span className="tracking-[-0.02em]">{t('title').slice(0, 3)}</span>
-          {t('title').slice(3)}
-        </h1>
+        <StickerLogo text={t('title')} className="-m-[28px]" />
       </div>
 
       <div className="relative flex w-full flex-col gap-3 px-4 pb-[calc(var(--safe-bottom)+100px)]">
