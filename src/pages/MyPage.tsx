@@ -73,6 +73,11 @@ export default function MyPage() {
         <button type="button" onClick={() => setDialog('withdraw')}>
           {t('myPage.withdraw')}
         </button>
+      </div>
+      <div className="flex items-center justify-center gap-3 pt-4 text-12 leading-[18px] tracking-[-0.48px] text-gray-400">
+        <button type="button" onClick={() => navigate('/terms')}>
+          {t('myPage.termsOfService')}
+        </button>
         <span className="h-3 w-px bg-gray-200" />
         <button type="button" onClick={() => navigate('/privacy')}>
           {t('myPage.privacyPolicy')}

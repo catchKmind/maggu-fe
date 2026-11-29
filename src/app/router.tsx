@@ -18,6 +18,7 @@ import MyListEditPage from '../pages/MyListEditPage'
 import LoginPage from '../pages/LoginPage'
 import PlacePage from '../pages/PlacePage'
 import PrivacyPolicyPage from '../pages/PrivacyPolicyPage'
+import TermsOfServicePage from '../pages/TermsOfServicePage'
 
 const routes = [
   {
@@ -34,7 +35,8 @@ const routes = [
       },
       // 공개 장소 페이지: 검색엔진·AI 크롤러가 읽을 수 있도록 로그인 없이 연다.
       { path: 'places/:contentId', element: <PlacePage /> },
-      // 개인정보처리방침: 로그인 화면에서도 열 수 있도록 공개
+      // 이용약관·개인정보처리방침: 로그인 화면에서도 열 수 있도록 공개
+      { path: 'terms', element: <TermsOfServicePage /> },
       { path: 'privacy', element: <PrivacyPolicyPage /> },
       {
         element: <RequireAuth />,

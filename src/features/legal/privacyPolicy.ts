@@ -3,21 +3,7 @@
  * [ ]로 표시한 값은 운영 정보가 정해지면 채운다. 내용을 고치면 초안 문서도 같이 맞춘다.
  */
 
-export interface PolicyTable {
-  head: string[]
-  rows: string[][]
-  /** 열이 많은 표: 모든 칸을 줄바꿈해서 가로 스크롤 없이 화면 폭에 맞춘다 */
-  fit?: boolean
-}
-
-export interface PolicySection {
-  title: string
-  paragraphs?: string[]
-  items?: string[]
-  table?: PolicyTable
-  /** 표·목록 뒤에 붙는 문단 */
-  after?: string[]
-}
+import type { PolicySection } from './types'
 
 export const PRIVACY_POLICY_UPDATED = '2026년 11월 29일'
 export const PRIVACY_POLICY_EFFECTIVE = '[배포일]' // 배포하는 날짜로 바꾼다
@@ -86,14 +72,14 @@ export const PRIVACY_POLICY: PolicySection[] = [
     ],
     table: {
       fit: true,
-      head: ['이전받는 자(연락처)', '국가', '이전 항목', '이용 목적'],
+      head: ['이전받는 자', '국가', '이전 항목', '이용 목적'],
       rows: [
-        ['Vercel Inc. ([ ])', '미국', '접속 IP, 요청 정보', '웹 서비스 호스팅'],
-        ['Apple Inc. ([ ])', '미국', '로그인 인증 정보, 이메일, 이름', 'Apple 로그인 인증'],
-        ['Google LLC ([ ])', '미국', '로그인 인증 정보, 이메일, 이름, 프로필 사진', 'Google 로그인 인증'],
-        ['Mapbox, Inc. ([ ])', '미국', '접속 IP, 지도 조회 영역', '지도 표시'],
-        ['GIPHY, Inc. ([ ])', '미국', '접속 IP, 검색어', 'GIF·스티커 검색과 표시'],
-        ['Amazon Web Services, Inc. ([ ])', '[ ]', '회원·게시물 데이터, 이미지', '서버 운영, 데이터 저장'],
+        ['Vercel Inc.', '미국', '접속 IP, 요청 정보', '웹 서비스 호스팅'],
+        ['Apple Inc.', '미국', '로그인 인증 정보, 이메일, 이름', 'Apple 로그인 인증'],
+        ['Google LLC', '미국', '로그인 인증 정보, 이메일, 이름, 프로필 사진', 'Google 로그인 인증'],
+        ['Mapbox, Inc.', '미국', '접속 IP, 지도 조회 영역', '지도 표시'],
+        ['GIPHY, Inc.', '미국', '접속 IP, 검색어', 'GIF·스티커 검색과 표시'],
+        ['Amazon Web Services, Inc.', '[ ]', '회원·게시물 데이터, 이미지', '서버 운영, 데이터 저장'],
       ],
     },
     items: [

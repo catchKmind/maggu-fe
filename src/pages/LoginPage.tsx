@@ -128,7 +128,7 @@ export default function LoginPage({ onAppleLogin, onGoogleLogin, onGuestLogin }:
             t={t}
             i18nKey="termsAgreement"
             components={{
-              terms: <span className="font-semibold" />,
+              terms: <Link to="/terms" className="font-semibold underline-offset-2 hover:underline" />,
               privacy: <Link to="/privacy" className="font-semibold underline-offset-2 hover:underline" />,
             }}
           /></p>

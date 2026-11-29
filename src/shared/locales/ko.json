@@ -101,7 +101,8 @@
     "listCreateFailed": "리스트를 만들지 못했어요. 다시 시도해 주세요.",
     "activityError": "내 활동을 불러오지 못했어요",
     "listError": "리스트를 불러오지 못했어요",
-    "privacyPolicy": "개인정보처리방침"
+    "privacyPolicy": "개인정보처리방침",
+    "termsOfService": "이용약관"
   },
   "guestNotice": {
     "title": "게스트는 둘러보기만 할 수 있어요",
@@ -112,6 +113,7 @@
   "legal": {
     "privacyPolicy": "개인정보처리방침",
     "updatedAt": "공고일 {{date}}",
-    "effectiveAt": "시행일 {{date}}"
+    "effectiveAt": "시행일 {{date}}",
+    "termsOfService": "이용약관"
   }
 }
