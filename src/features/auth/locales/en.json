@@ -5,5 +5,6 @@
   "guestLogin": "Guest login",
   "signingIn": "Signing in...",
   "appleLoginError": "Couldn't sign in with Apple",
-  "guestLoginError": "Couldn't sign in as guest"
+  "guestLoginError": "Couldn't sign in as guest",
+  "termsAgreement": "By continuing, you agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 }

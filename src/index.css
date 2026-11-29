@@ -23,3 +23,27 @@ body {
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* 로그인 배경: 파스텔 그라데이션이 화면 가운데를 축으로 천천히 빙글빙글 돈다. */
+@keyframes login-swirl {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.login-swirl {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* 회전해도 모서리가 비지 않도록 화면 대각선보다 크게 잡는다. */
+  width: 180vmax;
+  height: 180vmax;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(from 0deg, #f0d6ee, #bfd2ff, #8f98f2, #d9cff3, #f0d6ee);
+  filter: blur(48px);
+  opacity: 0.7;
+  animation: login-swirl 18s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-swirl { animation: none; }
+}

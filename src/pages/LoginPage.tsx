@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useAppleLogin } from '../features/auth/hooks/useAppleLogin'
 import { useGuestLogin } from '../features/auth/hooks/useGuestLogin'
@@ -80,11 +80,17 @@ export default function LoginPage({ onAppleLogin, onGoogleLogin, onGuestLogin }:
       className="relative flex flex-1 flex-col items-center bg-cover bg-center"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
-      <div className="flex flex-1 flex-col items-center pt-[214px]">
-        <h1 className="text-[45px] leading-[150%] font-bold tracking-[-0.02em] text-gray-800">{t('title')}</h1>
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="login-swirl" />
+      </div>
+      <div className="relative flex flex-1 flex-col items-center pt-[214px]">
+        <h1 className="text-[45px] leading-[150%] font-bold text-gray-800">
+          <span className="tracking-[-0.02em]">{t('title').slice(0, 3)}</span>
+          {t('title').slice(3)}
+        </h1>
       </div>
 
-      <div className="flex w-[220px] flex-col gap-[14px] pb-[calc(var(--safe-bottom)+162px)]">
+      <div className="relative flex w-full flex-col gap-3 px-4 pb-[calc(var(--safe-bottom)+100px)]">
         {appleLogin.isError && <p className="text-center text-13 text-error">{t('appleLoginError')}</p>}
         {guestLogin.isError && <p className="text-center text-13 text-error">{t('guestLoginError')}</p>}
         <button
@@ -112,6 +118,14 @@ export default function LoginPage({ onAppleLogin, onGoogleLogin, onGuestLogin }:
         >
           {guestLogin.isPending ? t('signingIn') : t('guestLogin')}
         </button>
+        <p className="text-center text-11 leading-4 text-gray-500"><Trans
+            t={t}
+            i18nKey="termsAgreement"
+            components={{
+              terms: <span className="font-semibold" />,
+              privacy: <span className="font-semibold" />,
+            }}
+          /></p>
       </div>
     </div>
   )
