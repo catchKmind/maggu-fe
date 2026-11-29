@@ -62,3 +62,26 @@ body {
   .login-intro-gradient { animation: none; opacity: 0.9; }
   .login-intro-actions { animation: none; }
 }
+
+/* 로그인 로고 글라스 스티커 */
+.glass-sticker {
+  filter: drop-shadow(0 1px 1px rgb(31 41 55 / 0.12)) drop-shadow(0 6px 14px rgb(67 56 202 / 0.12));
+}
+.glass-sticker-shine {
+  animation: glass-sticker-shine 4.2s cubic-bezier(0.45, 0, 0.25, 1) 1.6s infinite;
+}
+.glass-sticker-iris {
+  animation: glass-sticker-iris 6s ease-in-out infinite alternate;
+}
+@keyframes glass-sticker-shine {
+  0% { transform: translateX(0) skewX(-18deg); }
+  45%, 100% { transform: translateX(calc(var(--sticker-w) * 1.3)) skewX(-18deg); }
+}
+@keyframes glass-sticker-iris {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(var(--sticker-w) * 0.6)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-sticker-shine,
+  .glass-sticker-iris { animation: none; }
+}
