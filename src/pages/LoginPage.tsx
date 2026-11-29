@@ -5,6 +5,7 @@ import { useAppleLogin } from '../features/auth/hooks/useAppleLogin'
 import { useGuestLogin } from '../features/auth/hooks/useGuestLogin'
 import { loadAppleSdk } from '../shared/lib/appleSignIn'
 import bgImage from '../assets/main/img_bgd.png'
+import { MapZoomIntro, MAP_ZOOM_MS } from '../features/auth/components/MapZoomIntro'
 import { StickerLogo } from '../features/auth/components/StickerLogo'
 
 function AppleIcon() {
@@ -44,7 +45,11 @@ interface LoginPageProps {
   onGuestLogin?: () => void
 }
 
+/** 지도 줌인이 끝난 뒤 그라데이션이 덮이는 시간 (index.css의 login-intro-gradient와 같게) */
+const GRADIENT_MS = 600
+
 export default function LoginPage({ onAppleLogin, onGoogleLogin, onGuestLogin }: LoginPageProps) {
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const appleLogin = useAppleLogin()
@@ -77,18 +82,24 @@ export default function LoginPage({ onAppleLogin, onGoogleLogin, onGuestLogin }:
   }
 
   return (
-    <div
-      className="relative flex flex-1 flex-col items-center bg-cover bg-center"
-      style={{ backgroundImage: `url(${bgImage})` }}
-    >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div className="relative flex flex-1 flex-col items-center overflow-hidden bg-white">
+      {/* 인트로: 먼 지도에서 줌인 → 그라데이션이 90%로 덮임 → 로고가 날아와 붙음 → 버튼 */}
+      <MapZoomIntro still={reduceMotion} />
+      <div
+        className="login-intro-gradient pointer-events-none absolute inset-0 overflow-hidden bg-cover bg-center"
+        style={{ backgroundImage: `url(${bgImage})`, animationDelay: `${MAP_ZOOM_MS}ms` }}
+        aria-hidden="true"
+      >
         <div className="login-swirl" />
       </div>
       <div className="relative flex flex-1 flex-col items-center pt-[214px]">
-        <StickerLogo text={t('title')} className="-m-[28px]" />
+        <StickerLogo text={t('title')} className="-m-[28px]" delay={reduceMotion ? 0 : MAP_ZOOM_MS + GRADIENT_MS} />
       </div>
 
-      <div className="relative flex w-full flex-col gap-3 px-4 pb-[calc(var(--safe-bottom)+100px)]">
+      <div
+        className="login-intro-actions relative flex w-full flex-col gap-3 px-4 pb-[calc(var(--safe-bottom)+100px)]"
+        style={{ animationDelay: `${MAP_ZOOM_MS + GRADIENT_MS + 500}ms` }}
+      >
         {appleLogin.isError && <p className="text-center text-13 text-error">{t('appleLoginError')}</p>}
         {guestLogin.isError && <p className="text-center text-13 text-error">{t('guestLoginError')}</p>}
         <button

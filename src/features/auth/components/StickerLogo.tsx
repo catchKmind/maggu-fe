@@ -31,6 +31,8 @@ const FLY_IN: Keyframe[] = [
 interface Props {
   text: string
   className?: string
+  /** 날아오기 시작할 때까지 기다리는 시간(ms) */
+  delay?: number
 }
 
 /** 로고 글자를 투명 배경 캔버스에 그린다. 앞 3글자(Map)만 자간 -2%, 나머지(ggu)는 0. */
@@ -65,7 +67,7 @@ function drawLogo(text: string): HTMLCanvasElement {
   return c
 }
 
-export function StickerLogo({ text, className }: Props) {
+export function StickerLogo({ text, className, delay = STICK_DELAY_MS }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [failed, setFailed] = useState(false)
 
@@ -150,7 +152,7 @@ export function StickerLogo({ text, className }: Props) {
       // 스티커는 평평한 채로 날아와 찰싹 붙고, 손으로 뗄 수는 없다. 빛만 천천히 흘러 홀로그램이 반짝인다
       let light: V = [0, 0]
       cv.style.opacity = '1'
-      cv.animate(FLY_IN, { duration: FLY_IN_MS, delay: STICK_DELAY_MS, easing: 'cubic-bezier(0.3, 0, 0.6, 1)', fill: 'backwards' })
+      cv.animate(FLY_IN, { duration: FLY_IN_MS, delay, easing: 'cubic-bezier(0.3, 0, 0.6, 1)', fill: 'backwards' })
 
       const frame = (now: number) => {
         if (disposed) return
@@ -186,7 +188,7 @@ export function StickerLogo({ text, className }: Props) {
       disposed = true
       cancelAnimationFrame(raf)
     }
-  }, [text])
+  }, [text, delay])
 
   if (failed) {
     return (
