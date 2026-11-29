@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
 import mapZ10 from '../../../assets/main/img_login_map_z10.png'
-import mapZ13 from '../../../assets/main/img_login_map_z13.png'
+import mapRoads from '../../../assets/main/img_login_map_roads.png'
 
 /**
  * 로그인 인트로 배경: 수도권이 보이는 지도에서 서울 시청으로 빨려 들어가듯 줌인한다.
- * 같은 중심(서울 시청)으로 찍은 Mapbox 정적 지도 2장(줌 10·13)을 겹쳐 두고,
+ * 같은 중심(서울 시청)으로 찍은 Mapbox 지도 2장을 겹쳐 둔다. 줌 10은 일반 지도, 줌 13은 상호명·아이콘 없이
+ * 흰 도로선만 남긴 지도라서, 다 들어가고 나면 그라데이션 뒤로 도로선만 은은하게 비친다.
+ * (도로선 지도는 Mapbox streets-v12에서 글자·건물 레이어를 끄고 도로를 흰색으로 바꿔 렌더링한 이미지)
  * 하나의 줌 값 z를 움직이면서 각 장을 2^(z - 그 장의 줌) 배로 키운다. 그러면 두 장이 같은 지점에 정렬된 채
  * 확대되고, 다음 장이 자연스럽게 위로 겹쳐 들어온다.
  */
@@ -13,7 +15,7 @@ export const MAP_ZOOM_MS = 1100
 
 const LAYERS = [
   { src: mapZ10, zoom: 10 },
-  { src: mapZ13, zoom: 13 },
+  { src: mapRoads, zoom: 13 },
 ]
 const Z_FROM = 10
 const Z_TO = 13
