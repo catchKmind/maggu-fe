@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAppleLogin } from '../features/auth/hooks/useAppleLogin'
 import { useGuestLogin } from '../features/auth/hooks/useGuestLogin'
 import { loadAppleSdk } from '../shared/lib/appleSignIn'
@@ -129,7 +129,7 @@ export default function LoginPage({ onAppleLogin, onGoogleLogin, onGuestLogin }:
             i18nKey="termsAgreement"
             components={{
               terms: <span className="font-semibold" />,
-              privacy: <span className="font-semibold" />,
+              privacy: <Link to="/privacy" className="font-semibold underline-offset-2 hover:underline" />,
             }}
           /></p>
       </div>

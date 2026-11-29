@@ -10,7 +10,7 @@ import { GuestNotice } from './GuestNotice'
 export default function Layout() {
   return (
     <div className="flex min-h-dvh justify-center bg-gray-200 min-[500px]:items-center min-[500px]:py-6">
-      <div className="flex min-h-dvh w-full max-w-[430px] flex-col bg-white min-[500px]:h-[812px] min-[500px]:min-h-0 min-[500px]:w-[375px] min-[500px]:max-w-[375px] min-[500px]:overflow-hidden min-[500px]:rounded-[32px]">
+      <div className="flex min-h-dvh w-full max-w-[430px] flex-col bg-white min-[500px]:h-[812px] min-[500px]:min-h-0 min-[500px]:w-[375px] min-[500px]:max-w-[375px] min-[500px]:overflow-y-auto min-[500px]:rounded-[32px]">
         <Outlet />
         <GuestNotice />
       </div>

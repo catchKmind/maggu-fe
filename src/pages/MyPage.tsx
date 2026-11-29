@@ -73,6 +73,10 @@ export default function MyPage() {
         <button type="button" onClick={() => setDialog('withdraw')}>
           {t('myPage.withdraw')}
         </button>
+        <span className="h-3 w-px bg-gray-200" />
+        <button type="button" onClick={() => navigate('/privacy')}>
+          {t('myPage.privacyPolicy')}
+        </button>
       </div>
 
       <ConfirmDialog
