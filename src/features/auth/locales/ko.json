@@ -5,5 +5,6 @@
   "guestLogin": "게스트로 시작하기",
   "signingIn": "로그인 중...",
   "appleLoginError": "Apple 로그인에 실패했어요",
-  "guestLoginError": "게스트 로그인에 실패했어요"
+  "guestLoginError": "게스트 로그인에 실패했어요",
+  "termsAgreement": "계속하면 <terms>이용약관</terms>과 <privacy>개인정보처리방침</privacy>에 동의하게 됩니다."
 }

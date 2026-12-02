@@ -100,12 +100,20 @@
     "listNameDuplicated": "This list name is already in use.",
     "listCreateFailed": "Couldn't create the list. Please try again.",
     "activityError": "Could not load your activity",
-    "listError": "Could not load this list"
+    "listError": "Could not load this list",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service"
   },
   "guestNotice": {
     "title": "Guests can only browse",
     "description": "Posting, commenting and saving\nare available after you sign in.",
     "close": "Close",
     "login": "Sign in"
+  },
+  "legal": {
+    "privacyPolicy": "Privacy Policy",
+    "updatedAt": "Published {{date}}",
+    "effectiveAt": "Effective {{date}}",
+    "termsOfService": "Terms of Service"
   }
 }
