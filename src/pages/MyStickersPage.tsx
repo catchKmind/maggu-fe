@@ -8,7 +8,7 @@ import { BottomActionButton } from '../features/mypage/components/BottomActionBu
 import { EmptyState } from '../features/mypage/components/EmptyState'
 import { useMyStickers } from '../features/sticker/hooks/useMyStickers'
 import { useCreateSticker } from '../features/sticker/hooks/useCreateSticker'
-import { useDeleteSticker } from '../features/sticker/hooks/useDeleteSticker'
+import { useDeleteStickers } from '../features/sticker/hooks/useDeleteStickers'
 import { StickerCreateScreen } from '../shared/sticker/StickerCreateScreen'
 import { useGuestGuard } from '../shared/hooks/useGuestGuard'
 import plusIcon from '../assets/mypage/icon_plus.svg'
@@ -20,7 +20,7 @@ export default function MyStickersPage() {
   const { t } = useTranslation()
   const { data: stickers = [], isSuccess } = useMyStickers()
   const createSticker = useCreateSticker()
-  const deleteSticker = useDeleteSticker()
+  const deleteStickers = useDeleteStickers()
 
   const [isEditing, setIsEditing] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
@@ -53,12 +53,14 @@ export default function MyStickersPage() {
     }
   })
 
-  const handleDelete = async () => {
-    // 일괄 삭제 API가 없어서 선택한 스티커를 하나씩 지운다.
-    await Promise.allSettled([...selectedIds].map((id) => deleteSticker.mutateAsync(id)))
-    setIsConfirmOpen(false)
-    setSelectedIds(new Set())
-    setIsEditing(false)
+  const handleDelete = () => {
+    deleteStickers.mutate([...selectedIds], {
+      onSettled: () => {
+        setIsConfirmOpen(false)
+        setSelectedIds(new Set())
+        setIsEditing(false)
+      },
+    })
   }
 
   if (pickedSource) {
@@ -162,7 +164,7 @@ export default function MyStickersPage() {
         confirmLabel={t('myPage.delete')}
         onCancel={() => setIsConfirmOpen(false)}
         onConfirm={handleDelete}
-        isPending={deleteSticker.isPending}
+        isPending={deleteStickers.isPending}
       />
     </div>
   )

@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { deleteMySticker } from '../api/stickers'
+import { deleteMyStickers } from '../api/stickers'
 
-export function useDeleteSticker() {
+export function useDeleteStickers() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: deleteMySticker,
-    onSuccess: () => {
+    mutationFn: deleteMyStickers,
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['myStickers'] })
     },
   })
