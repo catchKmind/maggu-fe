@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Trans, useTranslation } from 'react-i18next'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAppleLogin } from '../features/auth/hooks/useAppleLogin'
 import { useGuestLogin } from '../features/auth/hooks/useGuestLogin'
 import { loadAppleSdk } from '../shared/lib/appleSignIn'
