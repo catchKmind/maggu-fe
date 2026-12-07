@@ -77,8 +77,7 @@ export default function MyPage() {
         <div className="flex flex-col gap-2">
           <SettingRow label={t('myPage.myPosts')} onClick={() => navigate('/my-page/activity?tab=posts')} />
           <SettingRow label={t('myPage.myComments')} onClick={() => navigate('/my-page/activity?tab=comments')} />
-          {/* TODO: 내 스크랩 화면이 생기면 이동을 연결한다 */}
-          <SettingRow label={t('myPage.myScraps')} />
+          <SettingRow label={t('myPage.myScraps')} onClick={() => navigate('/my-page/scraps')} />
         </div>
       </section>
 

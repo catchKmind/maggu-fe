@@ -30,11 +30,12 @@ export function useToggleScrap() {
     onError: (_error, { postId }, context) => {
       if (context?.previous) queryClient.setQueryData(['postDetail', postId], context.previous)
     },
-    // 스크랩 상태는 피드 / 게시글 상세 / 검색 결과에 모두 보이므로 전부 다시 불러온다.
+    // 스크랩 상태는 피드 / 게시글 상세 / 검색 결과 / 내 스크랩에 모두 보이므로 전부 다시 불러온다.
     onSettled: (_data, _error, { postId }) => {
       queryClient.invalidateQueries({ queryKey: ['communityFeed'] })
       queryClient.invalidateQueries({ queryKey: ['postDetail', postId] })
       queryClient.invalidateQueries({ queryKey: ['searchPosts'] })
+      queryClient.invalidateQueries({ queryKey: ['myScraps'] })
     },
   })
 }

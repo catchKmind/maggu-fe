@@ -111,7 +111,12 @@
     "language": "Language",
     "languageKo": "한국어",
     "languageEn": "English",
-    "profileSaveFailed": "Couldn't save your profile. Please try again."
+    "profileSaveFailed": "Couldn't save your profile. Please try again.",
+    "scrapCountLabel": "Saved posts",
+    "emptyScrapsTitle": "No saved posts yet",
+    "emptyScrapsDescription": "Save posts you like!",
+    "browseCommunity": "Browse community",
+    "scrapsError": "Couldn't load saved posts"
   },
   "guestNotice": {
     "title": "Guests can only browse",

@@ -11,6 +11,7 @@ import CommunityPostDetailPage from '../pages/CommunityPostDetailPage'
 import MyPage from '../pages/MyPage'
 import MyProfileEditPage from '../pages/MyProfileEditPage'
 import MyActivityPage from '../pages/MyActivityPage'
+import MyScrapsPage from '../pages/MyScrapsPage'
 import MyStickersPage from '../pages/MyStickersPage'
 import MyListsPage from '../pages/MyListsPage'
 import MyListDetailPage from '../pages/MyListDetailPage'
@@ -52,6 +53,7 @@ const routes = [
           { path: 'my-page', element: <MyPage /> },
           { path: 'my-page/profile', element: <MyProfileEditPage /> },
           { path: 'my-page/activity', element: <MyActivityPage /> },
+          { path: 'my-page/scraps', element: <MyScrapsPage /> },
           { path: 'my-page/stickers', element: <MyStickersPage /> },
           { path: 'my-page/lists', element: <MyListsPage /> },
           { path: 'my-page/lists/new', element: <MyListEditPage /> },
