@@ -9,14 +9,8 @@ import { ConfirmDialog } from '../../mypage/components/ConfirmDialog'
 import { useShareUrl } from '../hooks/useSharePost'
 import { copyText } from '../../../shared/lib/copyText'
 import type { ReportReason } from '../api/reports.types'
-
-const REPORT_REASONS: { key: ReportReason; labelKey: string }[] = [
-  { key: 'HATE', labelKey: 'report.hate' },
-  { key: 'HARASSMENT', labelKey: 'report.harassment' },
-  { key: 'INAPPROPRIATE', labelKey: 'report.inappropriate' },
-]
-
-const ROW_CLASS = 'flex items-center justify-between rounded-2xl bg-gray-50 px-4 py-4 text-left text-16'
+import { REPORT_REASONS, ROW_CLASS } from './menuSheetParts'
+import { TrashIcon, WarningIcon } from './MenuSheetIcons'
 
 function MoreIcon() {
   return (
@@ -35,29 +29,6 @@ function ShareIcon() {
       <circle cx="6.5" cy="12" r="2.5" stroke="var(--color-icon-strong)" strokeWidth="1.5" />
       <circle cx="17" cy="18.5" r="2.5" stroke="var(--color-icon-strong)" strokeWidth="1.5" />
       <path d="m8.7 10.7 6.1-3.9M8.7 13.3l6.1 3.9" stroke="var(--color-icon-strong)" strokeWidth="1.5" />
-    </svg>
-  )
-}
-
-function WarningIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M10.3 4.2a2 2 0 0 1 3.4 0l7.6 13.1a2 2 0 0 1-1.7 3H4.4a2 2 0 0 1-1.7-3l7.6-13.1Z"
-        stroke="var(--color-error)"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path d="M12 9.5v4.5" stroke="var(--color-error)" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="12" cy="16.8" r="0.9" fill="var(--color-error)" />
-    </svg>
-  )
-}
-
-function TrashIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M4 6h12M8 6V4.5h4V6M6 6l.6 9.5h6.8L14 6M8.5 9v4M11.5 9v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

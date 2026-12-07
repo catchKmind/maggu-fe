@@ -24,7 +24,9 @@ export function useCurrentLocation(map: mapboxgl.Map | null) {
 
     return () => {
       window.clearTimeout(timer)
-      map.removeControl(control)
+      // 지도 화면을 떠날 때는 useMapboxMap의 map.remove()가 먼저 돌면서 컨트롤까지 정리한다.
+      // 그 뒤에 또 removeControl을 부르면 GeolocateControl.onRemove에서 _map이 없어 터지므로, 아직 붙어 있을 때만 뗀다.
+      if (map.hasControl(control)) map.removeControl(control)
     }
   }, [map])
 }
