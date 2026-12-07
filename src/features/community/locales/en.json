@@ -84,5 +84,9 @@
     "description": "A deleted post cannot be restored.",
     "cancel": "Cancel",
     "confirm": "Delete"
+  },
+  "commentDelete": {
+    "title": "Delete this comment?",
+    "description": "Deleted comments can't be restored."
   }
 }

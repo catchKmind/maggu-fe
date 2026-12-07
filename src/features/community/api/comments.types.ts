@@ -22,6 +22,11 @@ export interface CommentCreateResponse {
   parentCommentId?: number
 }
 
+export interface CommentDeleteResponse {
+  commentId: number
+  deleted: boolean
+}
+
 export interface CommentLikeResponse {
   commentId: number
   liked: boolean

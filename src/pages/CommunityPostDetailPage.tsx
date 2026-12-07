@@ -166,7 +166,9 @@ export default function CommunityPostDetailPage() {
             {comments?.map((comment) => (
               <CommentItem
                 key={comment.commentId}
+                postId={postId}
                 comment={comment}
+                myNickname={account?.nickname}
                 onReply={setReplyTarget}
                 onToggleLike={(commentId) => toggleLike.mutate(commentId)}
                 hiddenIds={hiddenIds}

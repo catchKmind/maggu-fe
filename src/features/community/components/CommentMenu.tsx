@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSlideSheet } from '../../../shared/hooks/useSlideSheet'
 import { reportContent } from '../api/reports'
 import type { ReportReason } from '../api/reports.types'
-
-const REPORT_REASONS: { key: ReportReason; labelKey: string }[] = [
-  { key: 'HATE', labelKey: 'report.hate' },
-  { key: 'HARASSMENT', labelKey: 'report.harassment' },
-  { key: 'INAPPROPRIATE', labelKey: 'report.inappropriate' },
-]
+import { useDeleteComment } from '../hooks/useDeleteComment'
+import { ConfirmDialog } from '../../mypage/components/ConfirmDialog'
+import { REPORT_REASONS, ROW_CLASS } from './menuSheetParts'
+import { TrashIcon, WarningIcon } from './MenuSheetIcons'
 
 function MoreIcon() {
   return (
@@ -19,56 +18,133 @@ function MoreIcon() {
   )
 }
 
+type MenuStep = 'menu' | 'report'
+
 interface CommentMenuProps {
+  postId: number
   commentId: number
+  /** 내가 쓴 댓글이면 신고 대신 삭제를 보여준다 */
+  isMine: boolean
+  /** 내 게시글에 달린 남의 댓글이면 숨기기를 함께 보여준다 */
+  canHide: boolean
+  onHide?: () => void
 }
 
-export function CommentMenu({ commentId }: CommentMenuProps) {
+/**
+ * 댓글 더보기(…) 바텀시트 (Figma: 댓글 더보기).
+ * - 내 댓글: 삭제
+ * - 내 게시글에 달린 남의 댓글: 숨기기 + 신고
+ * - 그 외 남의 댓글: 신고
+ */
+export function CommentMenu({ postId, commentId, isMine, canHide, onHide }: CommentMenuProps) {
   const { t } = useTranslation('community')
   const [isOpen, setIsOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [step, setStep] = useState<MenuStep>('menu')
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
+  const { shouldRender, isVisible } = useSlideSheet(isOpen)
+  const deleteComment = useDeleteComment(postId)
 
-  useEffect(() => {
-    if (!isOpen) return
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [isOpen])
+  const close = () => {
+    setIsOpen(false)
+    setStep('menu')
+  }
 
   const handleReport = (reason: ReportReason) => {
     reportContent({ commentId, reason })
-    setIsOpen(false)
+    close()
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <>
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={() => setIsOpen(true)}
         aria-label={t('postMenu')}
         className="flex h-6 w-6 items-center justify-center"
       >
         <MoreIcon />
       </button>
-      {isOpen && (
-        <div className="absolute top-7 right-0 z-10 w-44 overflow-hidden rounded-2xl bg-white py-1 shadow-[0_4px_20px_rgba(0,0,0,0.12)]">
-          {REPORT_REASONS.map((reason) => (
-            <button
-              key={reason.key}
-              type="button"
-              onClick={() => handleReport(reason.key)}
-              className="block w-full px-4 py-2.5 text-left text-14 text-gray-700"
-            >
-              {t(reason.labelKey)}
-            </button>
-          ))}
+
+      {shouldRender && (
+        <div className="fixed inset-0 z-50">
+          <button
+            type="button"
+            aria-label={t('postMenu')}
+            onClick={close}
+            className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${
+              isVisible ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+
+          <div
+            className={`absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[430px] flex-col rounded-t-[24px] bg-white pb-[calc(var(--safe-bottom)+16px)] transition-transform duration-300 ease-out ${
+              isVisible ? 'translate-y-0' : 'translate-y-full'
+            }`}
+          >
+            <div className="flex justify-center pt-3 pb-3">
+              <div className="h-1 w-10 rounded-full bg-gray-200" />
+            </div>
+
+            <div className="flex flex-col gap-2 px-4 pt-2">
+              {step === 'report' ? (
+                REPORT_REASONS.map((reason) => (
+                  <button
+                    key={reason.key}
+                    type="button"
+                    onClick={() => handleReport(reason.key)}
+                    className={`${ROW_CLASS} text-gray-900`}
+                  >
+                    {t(reason.labelKey)}
+                  </button>
+                ))
+              ) : isMine ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close()
+                    setIsDeleteConfirmOpen(true)
+                  }}
+                  className={`${ROW_CLASS} text-error`}
+                >
+                  {t('postDelete.label')}
+                  <TrashIcon />
+                </button>
+              ) : (
+                <>
+                  {canHide && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onHide?.()
+                        close()
+                      }}
+                      className={`${ROW_CLASS} text-gray-900`}
+                    >
+                      {t('postDetail.hideComment')}
+                      <TrashIcon />
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setStep('report')} className={`${ROW_CLASS} text-error`}>
+                    {t('report.label')}
+                    <WarningIcon />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       )}
-    </div>
+
+      <ConfirmDialog
+        isOpen={isDeleteConfirmOpen}
+        title={t('commentDelete.title')}
+        description={t('commentDelete.description')}
+        cancelLabel={t('postDelete.cancel')}
+        confirmLabel={t('postDelete.confirm')}
+        onCancel={() => setIsDeleteConfirmOpen(false)}
+        onConfirm={() => deleteComment.mutate(commentId, { onSuccess: () => setIsDeleteConfirmOpen(false) })}
+        isPending={deleteComment.isPending}
+      />
+    </>
   )
 }

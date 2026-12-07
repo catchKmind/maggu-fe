@@ -40,20 +40,35 @@ function ReplyConnectorIcon() {
 }
 
 interface CommentItemProps {
+  postId: number
   comment: CommentResponse
+  /** 내 닉네임. 댓글 작성자와 같으면 내 댓글로 보고 더보기에서 삭제를 보여준다 */
+  myNickname?: string
   depth?: number
   onReply: (comment: CommentResponse) => void
   onToggleLike: (commentId: number) => void
   /** 작성자가 숨긴 댓글 번호들 */
   hiddenIds?: Set<number>
-  /** 내가 이 게시글의 작성자라서 댓글을 숨길 수 있는지 */
+  /** 내가 이 게시글의 작성자라서 (남의) 댓글을 숨길 수 있는지 */
   canHide?: boolean
   onToggleHide?: (commentId: number) => void
 }
 
-export function CommentItem({ comment, depth = 0, onReply, onToggleLike, hiddenIds, canHide = false, onToggleHide }: CommentItemProps) {
+export function CommentItem({
+  postId,
+  comment,
+  myNickname,
+  depth = 0,
+  onReply,
+  onToggleLike,
+  hiddenIds,
+  canHide = false,
+  onToggleHide,
+}: CommentItemProps) {
   const { t } = useTranslation('community')
   const isHidden = hiddenIds?.has(comment.commentId) ?? false
+  // 닉네임은 중복이 안 되는 값이라 작성자 닉네임과 내 닉네임이 같으면 내 댓글로 본다 (PostMenu와 같은 방식)
+  const isMine = Boolean(myNickname && comment.writerNickname === myNickname)
 
   return (
     <div className="flex items-start gap-1 py-3">
@@ -77,7 +92,13 @@ export function CommentItem({ comment, depth = 0, onReply, onToggleLike, hiddenI
               <span className="text-13 text-gray-400">{formatRelativeTime(comment.createdAt)}</span>
               {comment.postWriter && <span className="text-13 text-gray-400">· {t('postDetail.author')}</span>}
               <div className="ml-auto">
-                <CommentMenu commentId={comment.commentId} />
+                <CommentMenu
+                  postId={postId}
+                  commentId={comment.commentId}
+                  isMine={isMine}
+                  canHide={canHide && !isMine}
+                  onHide={() => onToggleHide?.(comment.commentId)}
+                />
               </div>
             </div>
 
@@ -92,11 +113,6 @@ export function CommentItem({ comment, depth = 0, onReply, onToggleLike, hiddenI
                 <CommentIcon />
                 <span className="text-13 text-gray-400">{comment.replies.length}</span>
               </button>
-              {canHide && (
-                <button type="button" onClick={() => onToggleHide?.(comment.commentId)} className="ml-auto text-13 text-gray-400">
-                  {t('postDetail.hideComment')}
-                </button>
-              )}
             </div>
           </>
         )}
@@ -104,7 +120,9 @@ export function CommentItem({ comment, depth = 0, onReply, onToggleLike, hiddenI
         {comment.replies.map((reply) => (
           <CommentItem
             key={reply.commentId}
+            postId={postId}
             comment={reply}
+            myNickname={myNickname}
             depth={depth + 1}
             onReply={onReply}
             onToggleLike={onToggleLike}
