@@ -128,7 +128,10 @@ export function PostCard({ post }: PostCardProps) {
       </div>
       {/* 댓글·스크랩 수는 스티커 줄 아래 왼쪽에 둔다 (Figma: 게시글 카드) */}
       <div className="mt-4 flex items-center gap-4">
-        <Stat icon={<CommentIcon />} count={post.commentCount} />
+        {/* 댓글 수를 누르면 댓글을 볼 수 있는 게시글 상세로 들어간다 */}
+        <button type="button" onClick={goToDetail} aria-label={t('comments')}>
+          <Stat icon={<CommentIcon />} count={post.commentCount} />
+        </button>
         <button
           type="button"
           onClick={handleToggleScrap}

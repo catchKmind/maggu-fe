@@ -8,6 +8,7 @@ import { useMyStickers } from '../../sticker/hooks/useMyStickers'
 import { useCreateSticker } from '../../sticker/hooks/useCreateSticker'
 import { StickerCreateScreen } from '../../../shared/sticker/StickerCreateScreen'
 import { DEFAULT_FOLDER_ICON, FOLDER_ICON_OPTIONS } from '../folderIcons'
+import { PlaceMapBackdrop } from './PlaceMapBackdrop'
 
 type ScrapStep = 'folder' | 'newFolder' | 'sticker' | 'confirm'
 
@@ -50,6 +51,9 @@ interface PlaceScrapSheetProps {
   placeName: string
   placeCategory?: string
   placeImageUrl?: string
+  /** 장소 좌표. 있으면 스티커 고르기·확인 화면 배경에 그 장소 지도를 깐다 (없으면 검은 배경) */
+  placeLng?: number
+  placeLat?: number
   onClose: () => void
   onScrapped?: () => void
 }
@@ -59,6 +63,8 @@ export function PlaceScrapSheet({
   placeName,
   placeCategory,
   placeImageUrl,
+  placeLng,
+  placeLat,
   onClose,
   onScrapped,
 }: PlaceScrapSheetProps) {
@@ -120,6 +126,10 @@ export function PlaceScrapSheet({
       },
     )
   }
+
+  // 스티커 고르기 → 확인으로 넘어가도 지도를 새로 그리지 않도록 두 화면 모두 같은 자리(첫 번째 자식)에 둔다
+  const mapBackdrop =
+    placeLng !== undefined && placeLat !== undefined ? <PlaceMapBackdrop lng={placeLng} lat={placeLat} /> : null
 
   if (step === 'folder') {
     return (
@@ -281,7 +291,8 @@ export function PlaceScrapSheet({
   if (step === 'sticker') {
     return (
       <div className="fixed inset-0 z-[70] flex flex-col bg-black">
-        <div className="flex items-center gap-3 px-4 pt-[calc(var(--safe-top)+12px)] pb-3">
+        {mapBackdrop}
+        <div className="relative flex items-center gap-3 px-4 pt-[calc(var(--safe-top)+12px)] pb-3">
           <button
             type="button"
             onClick={() => setStep('folder')}
@@ -303,14 +314,14 @@ export function PlaceScrapSheet({
           </button>
         </div>
 
-        <div className="flex flex-1 flex-col items-center justify-center gap-2">
+        <div className="relative flex flex-1 flex-col items-center justify-center gap-2">
           {placeImageUrl && (
             <img src={placeImageUrl} alt="" className="h-16 w-16 rounded-full border-2 border-white object-cover" />
           )}
-          <span className="text-14 font-medium text-white">{placeName}</span>
+          <span className="rounded-lg bg-white/90 px-2 py-1 text-14 font-medium text-gray-900">{placeName}</span>
         </div>
 
-        <div className="flex flex-col rounded-t-[24px] bg-white">
+        <div className="relative flex flex-col rounded-t-[24px] bg-white">
           <div className="flex justify-center pt-3 pb-3">
             <div className="h-1 w-10 rounded-full bg-gray-200" />
           </div>
@@ -368,7 +379,8 @@ export function PlaceScrapSheet({
 
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-black">
-      <div className="flex items-center gap-3 px-4 pt-[calc(var(--safe-top)+12px)] pb-3">
+      {mapBackdrop}
+      <div className="relative flex items-center gap-3 px-4 pt-[calc(var(--safe-top)+12px)] pb-3">
         <button
           type="button"
           onClick={() => setStep('sticker')}
@@ -390,7 +402,7 @@ export function PlaceScrapSheet({
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-2">
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-2">
         <div className="relative">
           {placeImageUrl && (
             <img src={placeImageUrl} alt="" className="h-20 w-20 rounded-full border-2 border-white object-cover" />
@@ -403,10 +415,10 @@ export function PlaceScrapSheet({
             />
           )}
         </div>
-        <span className="text-14 font-medium text-white">{placeName}</span>
+        <span className="rounded-lg bg-white/90 px-2 py-1 text-14 font-medium text-gray-900">{placeName}</span>
       </div>
 
-      <div className="px-4 pb-[calc(var(--safe-bottom)+16px)]">
+      <div className="relative px-4 pb-[calc(var(--safe-bottom)+16px)]">
         <div className="flex h-[76px] items-center gap-2 rounded-xl bg-gray-50 px-4 py-2">
           {placeImageUrl && <img src={placeImageUrl} alt="" className="size-[60px] shrink-0 rounded-full object-cover" />}
           <div className="min-w-0 flex-1">
