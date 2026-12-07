@@ -12,12 +12,10 @@ function getMarkerSize(postCount: number) {
 interface PostMarkerProps {
   imageUrl: string
   postCount?: number
-  /** 묶음일 때 모서리에 보여줄 게시글 수. 낱장 장소는 비운다 */
-  badgeCount?: number
   onClick?: () => void
 }
 
-export function PostMarker({ imageUrl, postCount = 1, badgeCount, onClick }: PostMarkerProps) {
+export function PostMarker({ imageUrl, postCount = 1, onClick }: PostMarkerProps) {
   const size = getMarkerSize(postCount)
 
   return (
@@ -29,11 +27,6 @@ export function PostMarker({ imageUrl, postCount = 1, badgeCount, onClick }: Pos
       >
         <img src={imageUrl} alt="" decoding="async" className="h-full w-full object-cover" />
       </button>
-      {badgeCount !== undefined && (
-        <span className="pointer-events-none absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-purple-500 px-1.5 typo-body-xs font-medium text-white shadow-[0_1px_4px_rgba(0,0,0,0.25)]">
-          {badgeCount > 99 ? '99+' : badgeCount}
-        </span>
-      )}
     </div>
   )
 }

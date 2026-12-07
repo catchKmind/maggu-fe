@@ -7,6 +7,7 @@ import { useSignOut, useWithdraw } from '../features/mypage/hooks/useSignOut'
 import { ProfileAvatar } from '../features/mypage/components/ProfileAvatar'
 import { SettingRow } from '../features/mypage/components/SettingRow'
 import { ConfirmDialog } from '../features/mypage/components/ConfirmDialog'
+import { LanguageSheet } from '../features/mypage/components/LanguageSheet'
 import { maskEmail } from '../features/mypage/maskEmail'
 import pencilIcon from '../assets/mypage/icon_pencil.svg'
 
@@ -16,16 +17,38 @@ function SectionTitle({ children }: { children: string }) {
   return <p className="typo-body-m text-gray-500">{children}</p>
 }
 
+function BellIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 10a6 6 0 1 1 12 0v3.6l1.6 2.7a.8.8 0 0 1-.7 1.2H5.1a.8.8 0 0 1-.7-1.2L6 13.6V10Z"
+        stroke="var(--color-icon-strong)"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M9.5 20.5a2.5 2.5 0 0 0 5 0" stroke="var(--color-icon-strong)" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export default function MyPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { data: account } = useMyAccount()
   const signOut = useSignOut()
   const withdraw = useWithdraw()
   const [dialog, setDialog] = useState<AccountDialog>(null)
+  const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false)
 
   return (
     <div className="relative flex flex-1 flex-col pt-[var(--safe-top,0px)] pb-[140px]">
+      <div className="flex h-14 items-center justify-between px-4">
+        <h1 className="typo-title-l text-gray-800">{t('myPage.title')}</h1>
+        {/* TODO: 알림 기능(API·화면)이 생기면 이동과 안 읽은 알림 빨간 점을 연결한다 */}
+        <button type="button" aria-label={t('myPage.notifications')} className="flex items-center justify-center p-1">
+          <BellIcon />
+        </button>
+      </div>
       <div className="flex items-center justify-between px-4 py-[18px]">
         <div className="flex items-center gap-3">
           <ProfileAvatar />
@@ -45,10 +68,12 @@ export default function MyPage() {
       <div className="h-[2px] bg-gray-100" />
 
       <section className="flex flex-col gap-3 px-4 pt-7 pb-2">
-        <SectionTitle>{t('myPage.activity')}</SectionTitle>
+        <SectionTitle>{t('myPage.activitySection')}</SectionTitle>
         <div className="flex flex-col gap-2">
           <SettingRow label={t('myPage.myPosts')} onClick={() => navigate('/my-page/activity?tab=posts')} />
           <SettingRow label={t('myPage.myComments')} onClick={() => navigate('/my-page/activity?tab=comments')} />
+          {/* TODO: 내 스크랩 화면이 생기면 이동을 연결한다 */}
+          <SettingRow label={t('myPage.myScraps')} />
         </div>
       </section>
 
@@ -63,6 +88,16 @@ export default function MyPage() {
       <section className="flex flex-col gap-3 px-4 pt-[18px] pb-2">
         <SectionTitle>{t('myPage.account')}</SectionTitle>
         <SettingRow label={t('myPage.linkedAccount')} value={account ? maskEmail(account.email) : ''} radiusClassName="rounded-[18px]" />
+      </section>
+
+      <section className="flex flex-col gap-3 px-4 pt-[18px] pb-2">
+        <SectionTitle>{t('myPage.appSettings')}</SectionTitle>
+        <SettingRow
+          label={t('myPage.language')}
+          value={t(i18n.language === 'en' ? 'myPage.languageEn' : 'myPage.languageKo')}
+          showChevron
+          onClick={() => setIsLanguageSheetOpen(true)}
+        />
       </section>
 
       <div className="flex items-center justify-center gap-3 pt-12 text-14 leading-[19px] tracking-[-0.48px] text-gray-400">
@@ -84,6 +119,7 @@ export default function MyPage() {
         </button>
       </div>
 
+      <LanguageSheet isOpen={isLanguageSheetOpen} onClose={() => setIsLanguageSheetOpen(false)} />
       <ConfirmDialog
         isOpen={dialog === 'logout'}
         title={t('myPage.logoutConfirm')}

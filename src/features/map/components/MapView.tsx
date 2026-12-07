@@ -4,6 +4,7 @@ import { useMapboxMap } from '../hooks/useMapboxMap'
 import { useMapViewport } from '../hooks/useMapViewport'
 import { useMapPosts } from '../hooks/useMapPosts'
 import { usePostMarkers } from '../hooks/usePostMarkers'
+import { useCurrentLocation } from '../hooks/useCurrentLocation'
 import { createClusterIndex, getMarkerItems, groupPostsIntoPlaces } from '../mappers/toMapMarkers'
 import { isOutOfServiceArea } from '../serviceArea'
 import { OutOfServiceNotice } from './OutOfServiceNotice'
@@ -37,10 +38,12 @@ export function MapView({ onSpotClick, category }: MapViewProps) {
   )
 
   usePostMarkers(map, markerItems, onSpotClick)
+  useCurrentLocation(map)
 
   return (
     <div className="relative flex flex-1 flex-col">
-      <div ref={containerRef} className="flex-1" />
+      {/* 내 위치 버튼이 하단 내비(bottom 35px + 높이 48px)에 가리지 않게 위로 올린다 */}
+      <div ref={containerRef} className="flex-1 [&_.mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate)]:mb-[95px]" />
       {isOutOfServiceArea(bounds) && (
         <div className="pointer-events-none absolute inset-x-4 top-[calc(var(--safe-top,0px)+59px)] z-10">
           <OutOfServiceNotice />

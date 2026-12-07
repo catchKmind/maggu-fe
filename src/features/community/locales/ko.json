@@ -53,7 +53,12 @@
     "camera": "카메라",
     "gif": "GIF",
     "sticker": "스티커",
-    "photoError": "사진을 추가하지 못했어요"
+    "photoError": "사진을 추가하지 못했어요",
+    "boardPlaceholder": "게시판을 선택해 주세요",
+    "question": "질문방",
+    "locationRequiredTitle": "사진 위치를 추가해 주세요",
+    "locationRequiredDescription": "위치 정보를 입력해야 게시물 등록이 가능해요.",
+    "locationRequiredConfirm": "위치 추가하기"
   },
   "postDetail": {
     "pageTitle": "게시물",

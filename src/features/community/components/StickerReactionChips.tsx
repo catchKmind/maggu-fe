@@ -26,10 +26,16 @@ export function StickerReactionChips({ postId, reactions, max }: StickerReaction
           type="button"
           onClick={() => reactToPost.mutate({ postId, stickerId: reaction.stickerId })}
           disabled={reactToPost.isPending}
-          className="flex h-6 shrink-0 items-center gap-1 rounded-lg bg-gray-50 px-[6px] py-[2px] disabled:opacity-60"
+          aria-pressed={reaction.reactedByMe}
+          // 내가 단 스티커는 보라 테두리·배경으로 강조한다 (Figma: 스티커 공감 칩 selected)
+          className={`flex h-7 shrink-0 items-center gap-1 rounded-[10px] border px-2 disabled:opacity-60 ${
+            reaction.reactedByMe ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-gray-50'
+          }`}
         >
-          <img src={toImageUrl(reaction.imageUrl)} alt="" className="h-5 w-[17px] shrink-0 object-contain" />
-          <span className="typo-body-xs text-purple-400">{reaction.count}</span>
+          <img src={toImageUrl(reaction.imageUrl)} alt="" className="size-5 shrink-0 object-contain" />
+          <span className={`typo-body-m ${reaction.reactedByMe ? 'text-purple-400' : 'text-gray-800'}`}>
+            {reaction.count}
+          </span>
         </button>
       ))}
     </>

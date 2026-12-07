@@ -102,7 +102,15 @@
     "activityError": "Could not load your activity",
     "listError": "Could not load this list",
     "privacyPolicy": "Privacy Policy",
-    "termsOfService": "Terms of Service"
+    "termsOfService": "Terms of Service",
+    "title": "My page",
+    "notifications": "Notifications",
+    "activitySection": "My post activity",
+    "myScraps": "My scraps",
+    "appSettings": "App settings",
+    "language": "Language",
+    "languageKo": "한국어",
+    "languageEn": "English"
   },
   "guestNotice": {
     "title": "Guests can only browse",
