@@ -53,7 +53,12 @@
     "camera": "Camera",
     "gif": "GIF",
     "sticker": "Sticker",
-    "photoError": "Couldn't add the photo"
+    "photoError": "Couldn't add the photo",
+    "boardPlaceholder": "Select a board",
+    "question": "Questions",
+    "locationRequiredTitle": "Add a photo location",
+    "locationRequiredDescription": "You need to add a location to post photos.",
+    "locationRequiredConfirm": "Add location"
   },
   "postDetail": {
     "pageTitle": "Post",

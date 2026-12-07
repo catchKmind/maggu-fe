@@ -55,7 +55,6 @@ export function usePostMarkers(map: mapboxgl.Map | null, items: MarkerItem[], on
           <PostMarker
             imageUrl={item.imageUrl}
             postCount={item.count}
-            badgeCount={item.count}
             onClick={() => map.easeTo({ center: [item.lng, item.lat], zoom: item.expansionZoom, duration: 400 })}
           />,
         )

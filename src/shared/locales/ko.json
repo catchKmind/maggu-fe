@@ -102,7 +102,15 @@
     "activityError": "내 활동을 불러오지 못했어요",
     "listError": "리스트를 불러오지 못했어요",
     "privacyPolicy": "개인정보처리방침",
-    "termsOfService": "이용약관"
+    "termsOfService": "이용약관",
+    "title": "마이페이지",
+    "notifications": "알림",
+    "activitySection": "내 게시글 활동",
+    "myScraps": "내 스크랩",
+    "appSettings": "앱 설정",
+    "language": "언어 변경",
+    "languageKo": "한국어",
+    "languageEn": "English"
   },
   "guestNotice": {
     "title": "게스트는 둘러보기만 할 수 있어요",

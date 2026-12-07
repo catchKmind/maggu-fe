@@ -6,9 +6,11 @@ import { selectIsGuest, useAppStore } from '../stores/useAppStore'
 import { createPost } from '../features/community/api/posts'
 import { pickPhotoFromGallery, takePostPhoto } from '../features/community/hooks/usePickPostPhoto'
 import { uploadFile } from '../features/uploads/uploadFile'
+import { uploadImageFromUrl } from '../features/uploads/uploadImageFromUrl'
 import { LocationPickerSheet } from '../features/community/components/LocationPickerSheet'
 import { GifPickerSheet } from '../features/community/components/GifPickerSheet'
 import { StickerPickerSheet } from '../features/community/components/StickerPickerSheet'
+import { ConfirmDialog } from '../features/mypage/components/ConfirmDialog'
 import type { PostCategory } from '../features/community/api/posts.types'
 import type { PostLocation } from '../features/community/types'
 import galleryIcon from '../assets/community/icon_community_gallery.svg'
@@ -19,16 +21,38 @@ import stickerIcon from '../assets/community/icon_community_compose_sticker.svg'
 const CONTENT_MAX_LENGTH = 500
 const MAX_PHOTOS = 4
 
-/** 목업에 카테고리 선택 UI가 없어서 고정값으로 보냄 */
-const DEFAULT_CATEGORY: PostCategory = 'RECOMMEND'
+/** 글쓰기에서 고를 수 있는 게시판 (Figma: 게시판 선택 드롭다운) */
+const BOARD_OPTIONS: { category: PostCategory; labelKey: string }[] = [
+  { category: 'RECOMMEND', labelKey: 'compose.recommend' },
+  { category: 'QUESTION', labelKey: 'compose.question' },
+]
+
+function ChevronDownIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M5.5 8l4.5 4.5L14.5 8" stroke="var(--color-icon-strong)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7" stroke="var(--color-icon-strong)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 interface ComposedPhoto {
   id: string
   previewUrl: string
   /** 갤러리/카메라로 고른 사진 — 완료를 누를 때 업로드할 원본 파일 (스티커/GIF는 없음) */
   blob?: Blob
-  /** 스티커/GIF는 이미 완전한 URL이라 업로드 없이 바로 이 값을 보냄 */
-  value?: string
+  /**
+   * 스티커/GIF 이미지 URL — 완료를 누를 때 내려받아 게시글용(POST)으로 다시 업로드한다.
+   * 서버가 게시글 이미지로 POST 도메인 objectKey만 받아서, URL을 그대로 보내면 400(UPLOAD-002)이 난다.
+   */
+  remoteUrl?: string
 }
 
 function CloseIcon() {
@@ -72,12 +96,15 @@ export default function CommunityComposePage() {
     useAppStore.getState().openGuestNotice()
     navigate('/community', { replace: true })
   }, [isGuest, navigate])
+  const [category, setCategory] = useState<PostCategory | null>(null)
+  const [isBoardMenuOpen, setIsBoardMenuOpen] = useState(false)
   const [content, setContent] = useState('')
   const [photos, setPhotos] = useState<ComposedPhoto[]>([])
   const [location, setLocation] = useState<PostLocation | null>(null)
   const [isPickingPhoto, setIsPickingPhoto] = useState(false)
   const [photoError, setPhotoError] = useState(false)
   const [isLocationSheetOpen, setIsLocationSheetOpen] = useState(false)
+  const [isLocationRequiredOpen, setIsLocationRequiredOpen] = useState(false)
   const [isGifSheetOpen, setIsGifSheetOpen] = useState(false)
   const [isStickerSheetOpen, setIsStickerSheetOpen] = useState(false)
 
@@ -129,11 +156,14 @@ export default function CommunityComposePage() {
     // 사진 실제 업로드는 여기(완료를 눌렀을 때)에서만 일어난다 — 고를 때는 화면에 미리보기만 채워둠
     mutationFn: async () => {
       const imageUrls = await Promise.all(
-        photos.map((photo) => (photo.value ? photo.value : uploadFile(photo.blob!, 'POST'))),
+        photos.map((photo) =>
+          photo.remoteUrl ? uploadImageFromUrl(photo.remoteUrl, 'POST') : uploadFile(photo.blob!, 'POST'),
+        ),
       )
       return createPost({
         content,
-        category: DEFAULT_CATEGORY,
+        // canSubmit에서 게시판 선택을 강제하므로 여기서는 항상 값이 있다
+        category: category!,
         imageUrls,
         ...(photos.length > 0 && location
           ? {
@@ -160,7 +190,16 @@ export default function CommunityComposePage() {
   })
 
   const needsLocation = photos.length > 0 && location === null
-  const canSubmit = content.trim().length > 0 && !needsLocation && !createMutation.isPending
+  // 사진 위치가 없어도 완료는 누를 수 있게 두고, 누르면 위치를 추가하라는 팝업을 띄운다
+  const canSubmit = category !== null && content.trim().length > 0 && !createMutation.isPending
+
+  const handleSubmit = () => {
+    if (needsLocation) {
+      setIsLocationRequiredOpen(true)
+      return
+    }
+    createMutation.mutate()
+  }
 
   return (
     <div className="flex flex-1 flex-col">
@@ -175,12 +214,59 @@ export default function CommunityComposePage() {
         </button>
         <button
           type="button"
-          onClick={() => createMutation.mutate()}
+          onClick={handleSubmit}
           disabled={!canSubmit}
           className="typo-body-l-bold text-purple-500 disabled:text-gray-400"
         >
           {createMutation.isPending ? t('compose.posting') : t('compose.submit')}
         </button>
+      </div>
+
+      <div className="relative px-4">
+        <button
+          type="button"
+          onClick={() => setIsBoardMenuOpen((prev) => !prev)}
+          aria-expanded={isBoardMenuOpen}
+          className="flex w-full items-center justify-between border-b border-gray-200 py-[14px]"
+        >
+          <span className={`typo-body-m ${category ? 'text-gray-900' : 'text-gray-400'}`}>
+            {category
+              ? t(BOARD_OPTIONS.find((option) => option.category === category)!.labelKey)
+              : t('compose.boardPlaceholder')}
+          </span>
+          <ChevronDownIcon />
+        </button>
+        {isBoardMenuOpen && (
+          <>
+            {/* 메뉴 바깥을 누르면 닫는다 */}
+            <button
+              type="button"
+              aria-hidden="true"
+              tabIndex={-1}
+              onClick={() => setIsBoardMenuOpen(false)}
+              className="fixed inset-0 z-10 cursor-default"
+            />
+            <ul className="absolute inset-x-4 top-full z-20 mt-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-[0_4px_12px_rgba(0,0,0,0.06)]">
+              {BOARD_OPTIONS.map((option) => (
+                <li key={option.category}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory(option.category)
+                      setIsBoardMenuOpen(false)
+                    }}
+                    className={`flex h-[50px] w-full items-center justify-between rounded-xl px-[18px] text-left typo-body-m ${
+                      category === option.category ? 'bg-gray-50 font-semibold text-gray-900' : 'text-gray-800'
+                    }`}
+                  >
+                    {t(option.labelKey)}
+                    {category === option.category && <CheckIcon />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <textarea
@@ -238,6 +324,18 @@ export default function CommunityComposePage() {
 
       {createMutation.isError && <p className="px-5 pb-3 text-13 text-error">{t('compose.error')}</p>}
 
+      <ConfirmDialog
+        isOpen={isLocationRequiredOpen}
+        title={t('compose.locationRequiredTitle')}
+        description={t('compose.locationRequiredDescription')}
+        cancelLabel={t('compose.cancel')}
+        confirmLabel={t('compose.locationRequiredConfirm')}
+        onCancel={() => setIsLocationRequiredOpen(false)}
+        onConfirm={() => {
+          setIsLocationRequiredOpen(false)
+          setIsLocationSheetOpen(true)
+        }}
+      />
       <LocationPickerSheet
         isOpen={isLocationSheetOpen}
         onSelect={(loc) => {
@@ -249,14 +347,14 @@ export default function CommunityComposePage() {
       <GifPickerSheet
         isOpen={isGifSheetOpen}
         onSelect={(gif) =>
-          addPhoto({ id: crypto.randomUUID(), previewUrl: gif.images.original.url, value: gif.images.original.url })
+          addPhoto({ id: crypto.randomUUID(), previewUrl: gif.images.original.url, remoteUrl: gif.images.original.url })
         }
         onClose={() => setIsGifSheetOpen(false)}
       />
       <StickerPickerSheet
         isOpen={isStickerSheetOpen}
         onSelect={(sticker) =>
-          addPhoto({ id: crypto.randomUUID(), previewUrl: sticker.imageUrl, value: sticker.imageUrl })
+          addPhoto({ id: crypto.randomUUID(), previewUrl: sticker.imageUrl, remoteUrl: sticker.imageUrl })
         }
         onClose={() => setIsStickerSheetOpen(false)}
       />

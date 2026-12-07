@@ -38,10 +38,10 @@ export function StickerReactionPicker({ postId }: StickerReactionPickerProps) {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={t('reaction.label')}
-        className="flex h-6 items-center gap-1 rounded-lg bg-gray-50 px-[6px] py-[2px]"
+        className="flex h-7 shrink-0 items-center gap-1 rounded-[10px] border border-gray-200 bg-gray-50 px-2"
       >
-        <img src={stickerIcon} alt="" className="size-4" />
-        <span className="typo-body-xs text-purple-400">+</span>
+        <img src={stickerIcon} alt="" className="size-5" />
+        <span className="typo-body-m text-purple-400">+</span>
       </button>
 
       <BottomSheet
