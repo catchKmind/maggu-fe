@@ -124,5 +124,33 @@
     "updatedAt": "공고일 {{date}}",
     "effectiveAt": "시행일 {{date}}",
     "termsOfService": "이용약관"
+  },
+  "notifications": {
+    "title": "알림",
+    "settingsTitle": "알림 설정",
+    "settings": "알림 설정",
+    "filterAll": "전체",
+    "filterComment": "댓글",
+    "filterReaction": "공감",
+    "today": "오늘",
+    "yesterday": "어제",
+    "thisWeek": "이번 주",
+    "earlier": "이전",
+    "actor": "{{name}}님이",
+    "actorWithOthers": "{{name}}님 외 {{count}}명이",
+    "comment": "댓글을 남겼습니다.",
+    "reply": "내 댓글에 답글을 남겼습니다.",
+    "reaction": "내 글에 공감했어요.",
+    "emptyTitle": "아직 받은 알림이 없어요",
+    "emptyDescription": "내 글에 공감이나 댓글이 달리면 알려드릴게요",
+    "error": "알림을 불러오지 못했어요",
+    "allActivity": "전체 활동 알림 받기",
+    "allActivityDescription": "댓글, 답글, 공감 소식을 알려드려요",
+    "detailSection": "세부 알림 설정",
+    "detailComment": "댓글",
+    "detailReply": "답글",
+    "detailReaction": "공감",
+    "push": "푸시 알림",
+    "pushDescription": "휴대폰으로 알림을 드려요"
   }
 }

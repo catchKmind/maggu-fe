@@ -124,5 +124,33 @@
     "updatedAt": "Published {{date}}",
     "effectiveAt": "Effective {{date}}",
     "termsOfService": "Terms of Service"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "settingsTitle": "Notification settings",
+    "settings": "Notification settings",
+    "filterAll": "All",
+    "filterComment": "Comments",
+    "filterReaction": "Reactions",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "thisWeek": "This week",
+    "earlier": "Earlier",
+    "actor": "{{name}}",
+    "actorWithOthers": "{{name}} and {{count}} others",
+    "comment": "left a comment.",
+    "reply": "replied to your comment.",
+    "reaction": "reacted to your post.",
+    "emptyTitle": "No notifications yet",
+    "emptyDescription": "We'll let you know when someone reacts to or comments on your post",
+    "error": "Couldn't load notifications",
+    "allActivity": "All activity notifications",
+    "allActivityDescription": "Get notified about comments, replies and reactions",
+    "detailSection": "Notification details",
+    "detailComment": "Comments",
+    "detailReply": "Replies",
+    "detailReaction": "Reactions",
+    "push": "Push notifications",
+    "pushDescription": "Get notifications on your phone"
   }
 }

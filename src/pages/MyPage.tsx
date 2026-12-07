@@ -44,8 +44,13 @@ export default function MyPage() {
     <div className="relative flex flex-1 flex-col pt-[var(--safe-top,0px)] pb-[140px]">
       <div className="flex h-14 items-center justify-between px-4">
         <h1 className="typo-title-l text-gray-800">{t('myPage.title')}</h1>
-        {/* TODO: 알림 기능(API·화면)이 생기면 이동과 안 읽은 알림 빨간 점을 연결한다 */}
-        <button type="button" aria-label={t('myPage.notifications')} className="flex items-center justify-center p-1">
+        {/* TODO: 알림 API가 생기면 안 읽은 알림이 있을 때 빨간 점을 표시한다 */}
+        <button
+          type="button"
+          onClick={() => navigate('/notifications')}
+          aria-label={t('myPage.notifications')}
+          className="flex items-center justify-center p-1"
+        >
           <BellIcon />
         </button>
       </div>
@@ -139,7 +144,8 @@ export default function MyPage() {
         isPending={withdraw.isPending}
       />
 
-      <div className="absolute inset-x-0 bottom-[35px] flex justify-center">
+      {/* 하단바는 스크롤과 상관없이 화면 아래에 떠 있어야 해서 fixed (커뮤니티와 같게) */}
+      <div className="fixed inset-x-0 bottom-[35px] z-20 mx-auto flex w-full max-w-[430px] justify-center">
         <BottomNavigation />
       </div>
     </div>
