@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
+import i18n from '../../../shared/i18n/i18n'
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN
 
@@ -51,6 +52,8 @@ export function useMapboxMap({
         style: 'mapbox://styles/mapbox/streets-v12',
         center: initialCenter,
         zoom,
+        // 지도 글자(지명·도로명)를 앱 언어(ko/en)로 보여준다
+        language: i18n.language,
       })
       mapRef.current = mapInstance
       const loaded = mapInstance
@@ -65,6 +68,14 @@ export function useMapboxMap({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // 마이페이지·로그인 화면에서 앱 언어를 바꾸면 지도 글자도 바로 그 언어로 바꾼다
+  useEffect(() => {
+    if (!map) return
+    const handleLanguageChanged = (language: string) => map.setLanguage(language)
+    i18n.on('languageChanged', handleLanguageChanged)
+    return () => i18n.off('languageChanged', handleLanguageChanged)
+  }, [map])
 
   return { containerRef, mapRef, map }
 }

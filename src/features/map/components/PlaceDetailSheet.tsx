@@ -121,6 +121,9 @@ export function PlaceDetailSheet({ spot, onClose }: PlaceDetailSheetProps) {
   }, [spot?.id])
 
   const handleSwipeStart = (e: React.PointerEvent) => {
+    // 스와이프 영역 안의 버튼(리스트 추가 등)을 누른 경우는 스와이프로 보지 않는다.
+    // 여기서 포인터를 캡처하면 클릭이 버튼이 아니라 이 영역으로 가서 버튼이 눌리지 않는다.
+    if ((e.target as HTMLElement).closest('button')) return
     swipeStartYRef.current = e.clientY
     e.currentTarget.setPointerCapture(e.pointerId)
   }
