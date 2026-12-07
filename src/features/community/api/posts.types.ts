@@ -1,4 +1,4 @@
-export type PostCategory = 'CURATION' | 'INFO' | 'RECOMMEND' | 'QUESTION'
+export type PostCategory = 'RECOMMEND' | 'QUESTION'
 export type LocationSource = 'AUTO' | 'MANUAL'
 
 export interface PageResponse<T> {

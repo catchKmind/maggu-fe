@@ -11,7 +11,9 @@ interface StickerReactionChipsProps {
 
 /**
  * 게시글에 달린 스티커 반응 칩 (Figma: 스티커 공감 — 스티커 이미지 + 개수).
- * 칩을 누르면 같은 스티커로 공감을 남긴다.
+ * 칩을 누르면 같은 스티커로 공감을 하나 더 남긴다 (한 사람이 같은 스티커를 여러 번, 여러 종류도 달 수 있다).
+ * 주의: 지금 서버는 '한 사람당 1개, 같은 스티커 재클릭 시 취소, 다른 스티커면 교체'라서
+ * 서버가 누적 방식으로 바뀌어야 이 동작대로 숫자가 쌓인다.
  */
 export function StickerReactionChips({ postId, reactions, max }: StickerReactionChipsProps) {
   const reactToPost = useReactToPost()
