@@ -1,7 +1,8 @@
 export interface FolderResponse {
   folderId: number
   name: string
-  default: boolean
+  /** 기본 폴더 여부. 스크랩할 때 폴더를 안 고르면 여기에 저장된다 */
+  isDefault: boolean
 }
 
 export interface FolderCreateRequest {

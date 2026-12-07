@@ -121,26 +121,27 @@ export function PostCard({ post }: PostCardProps) {
         </div>
       )}
 
-      <div className="mt-[18px] flex items-start justify-between gap-3">
-        {/* 스티커 칩은 받은 만큼 전부 보여주고, 넘치면 다음 줄로 넘긴다 (Figma: 스티커 공감) */}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <StickerReactionChips postId={postId} reactions={post.stickerReactions} />
-          <StickerReactionPicker postId={postId} />
-        </div>
-        {/* 칩이 여러 줄이 돼도 댓글·스크랩 수는 첫 줄(칩 높이 28px) 가운데에 맞춘다 */}
-        <div className="mr-[9px] flex h-7 shrink-0 items-center gap-2">
+      {/* 스티커 칩은 받은 만큼 전부 보여주고, 넘치면 다음 줄로 넘긴다 (Figma: 스티커 공감) */}
+      <div className="mt-[18px] flex flex-wrap items-center gap-2">
+        <StickerReactionChips postId={postId} reactions={post.stickerReactions} />
+        <StickerReactionPicker postId={postId} />
+      </div>
+      {/* 댓글·스크랩 수는 스티커 줄 아래 왼쪽에 둔다 (Figma: 게시글 카드) */}
+      <div className="mt-4 flex items-center gap-4">
+        {/* 댓글 수를 누르면 댓글을 볼 수 있는 게시글 상세로 들어간다 */}
+        <button type="button" onClick={goToDetail} aria-label={t('comments')}>
           <Stat icon={<CommentIcon />} count={post.commentCount} />
-          <button
-            type="button"
-            onClick={handleToggleScrap}
-            disabled={toggleScrap.isPending}
-            aria-label={t(post.scrappedByMe ? 'unscrap' : 'scrap')}
-            className="flex items-center gap-1 disabled:opacity-50"
-          >
-            <BookmarkIcon filled={post.scrappedByMe} />
-            <span className={`typo-body-s ${post.scrappedByMe ? 'text-gray-800' : 'text-gray-400'}`}>{post.scrapCount}</span>
-          </button>
-        </div>
+        </button>
+        <button
+          type="button"
+          onClick={handleToggleScrap}
+          disabled={toggleScrap.isPending}
+          aria-label={t(post.scrappedByMe ? 'unscrap' : 'scrap')}
+          className="flex items-center gap-1 disabled:opacity-50"
+        >
+          <BookmarkIcon filled={post.scrappedByMe} />
+          <span className={`typo-body-s ${post.scrappedByMe ? 'text-gray-800' : 'text-gray-400'}`}>{post.scrapCount}</span>
+        </button>
       </div>
     </article>
   )

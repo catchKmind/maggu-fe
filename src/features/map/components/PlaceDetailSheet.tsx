@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useSlideSheet } from '../../../shared/hooks/useSlideSheet'
 import { PhotoGrid } from '../../../shared/components/PhotoGrid'
+import { PhotoViewer } from '../../../shared/components/PhotoViewer'
 import { JsonLd } from '../../../shared/components/JsonLd'
 import { toImageUrl } from '../../../shared/lib/imageUrl'
 import { useContentFeed } from '../hooks/useContentFeed'
@@ -112,6 +113,8 @@ export function PlaceDetailSheet({ spot, onClose }: PlaceDetailSheetProps) {
 
   const [sheetTop, setSheetTop] = useState(PEEK_TOP)
   const [isScrapSheetOpen, setIsScrapSheetOpen] = useState(false)
+  // 사진을 눌러 크게 볼 때 누른 사진 번호 (null이면 닫힘)
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null)
   const swipeStartYRef = useRef<number | null>(null)
 
   // 스팟이 바뀔 때마다(새로 열릴 때) 끌어올렸던 위치를 기본값으로 되돌림.
@@ -238,7 +241,14 @@ export function PlaceDetailSheet({ spot, onClose }: PlaceDetailSheetProps) {
             )}
 
             {photos.length > 0 && (
-              <PhotoGrid photos={photos} className="mt-6 h-[162px]" radiusClassName="rounded-lg" gapClassName="gap-[1.5px]" />
+              <PhotoGrid
+                photos={photos}
+                className="mt-6 h-[162px]"
+                radiusClassName="rounded-lg"
+                gapClassName="gap-[1.5px]"
+                // 게시글 사진처럼 누르면 크게 보고 좌우로 넘겨 볼 수 있다 (4장 넘는 사진도 여기서 다 볼 수 있다)
+                onPhotoClick={setViewerIndex}
+              />
             )}
             {photos.length === 0 && !isSpotLoading && (
               <div className="mt-6 flex h-[162px] flex-col items-center justify-center gap-2 rounded-lg bg-gray-50 text-gray-400">
@@ -301,12 +311,18 @@ export function PlaceDetailSheet({ spot, onClose }: PlaceDetailSheetProps) {
         </div>
       </div>
 
+      {viewerIndex !== null && (
+        <PhotoViewer photos={photos} startIndex={viewerIndex} onClose={() => setViewerIndex(null)} />
+      )}
+
       {isScrapSheetOpen && spot.tourismContentId && (
         <PlaceScrapSheet
           tourismContentId={spot.tourismContentId}
           placeName={spot.name}
           placeCategory={spot.category}
           placeImageUrl={photos[0]}
+          placeLng={spot.lng}
+          placeLat={spot.lat}
           onClose={() => setIsScrapSheetOpen(false)}
         />
       )}

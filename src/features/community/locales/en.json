@@ -88,5 +88,6 @@
   "commentDelete": {
     "title": "Delete this comment?",
     "description": "Deleted comments can't be restored."
-  }
+  },
+  "comments": "View comments"
 }

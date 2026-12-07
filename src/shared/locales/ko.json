@@ -111,7 +111,12 @@
     "language": "언어 변경",
     "languageKo": "한국어",
     "languageEn": "English",
-    "profileSaveFailed": "프로필을 저장하지 못했어요. 다시 시도해 주세요."
+    "profileSaveFailed": "프로필을 저장하지 못했어요. 다시 시도해 주세요.",
+    "scrapCountLabel": "스크랩한 글",
+    "emptyScrapsTitle": "아직 스크랩한 글이 없어요",
+    "emptyScrapsDescription": "마음에 드는 글을 저장해 보세요!",
+    "browseCommunity": "커뮤니티 둘러보기",
+    "scrapsError": "스크랩한 글을 불러오지 못했어요"
   },
   "guestNotice": {
     "title": "게스트는 둘러보기만 할 수 있어요",

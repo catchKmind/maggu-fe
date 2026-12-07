@@ -88,5 +88,6 @@
   "commentDelete": {
     "title": "댓글을 삭제할까요?",
     "description": "삭제한 댓글은 되돌릴 수 없어요."
-  }
+  },
+  "comments": "댓글 보기"
 }

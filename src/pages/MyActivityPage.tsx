@@ -5,7 +5,7 @@ import { EmptyState } from '../features/mypage/components/EmptyState'
 import { SegmentTab, SegmentTabs } from '../features/mypage/components/SegmentTab'
 import { useMyComments, useMyPosts } from '../features/mypage/hooks/useMyActivity'
 import { useLoadMoreOnVisible } from '../shared/hooks/useLoadMoreOnVisible'
-import { toImageUrl } from '../shared/lib/imageUrl'
+import { PostGridItem } from '../features/mypage/components/PostGridItem'
 import documentIcon from '../assets/mypage/icon_document.svg'
 import chatBubbleIcon from '../assets/mypage/icon_chat_bubble.svg'
 
@@ -74,23 +74,12 @@ export default function MyActivityPage() {
         ) : (
           <div className="grid grid-cols-2 gap-2 p-4">
             {posts.map((post) => (
-              <button
+              <PostGridItem
                 key={post.postId}
-                type="button"
+                imageUrl={post.imageUrl}
+                content={post.content}
                 onClick={() => navigate(`/community/posts/${post.postId}`)}
-                className="h-[200px] overflow-hidden rounded-lg"
-              >
-                {post.imageUrl ? (
-                  <img src={toImageUrl(post.imageUrl)} alt="" className="size-full object-cover" />
-                ) : (
-                  // 사진 없는 글은 본문을 2줄까지만 잘라서 보여준다
-                  <span className="flex size-full items-center justify-center bg-purple-50 p-4">
-                    <span className="line-clamp-2 text-center text-14 leading-[1.4] font-semibold tracking-[-0.28px] wrap-anywhere text-purple-500">
-                      {post.content}
-                    </span>
-                  </span>
-                )}
-              </button>
+              />
             ))}
           </div>
         ))}

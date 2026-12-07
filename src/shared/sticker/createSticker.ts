@@ -13,29 +13,39 @@ const REMOVE_INPUT_MAX_SIDE = 1024
 const STICKER_MAX_SIDE = 768
 
 /**
- * 누끼 설정(빠른 쪽). device 'gpu'는 기기가 WebGPU를 지원하면 GPU로 계산하고, 지원하지 않으면 라이브러리가 알아서 CPU로 돌린다.
- * proxyToWorker는 라이브러리가 GPU를 쓸 때만 적용되는데, 계산을 화면과 별도 스레드(웹 워커)에서 돌려서
- * 처리하는 동안 화면이 멈추지 않게 한다. (기본값은 CPU + 화면 스레드라서 앱이 얼어붙었다)
+ * 누끼 설정은 페이지에서 딱 한 번 정하고 계속 같은 설정만 쓴다.
+ * - 누끼 엔진(onnxruntime)은 페이지당 한 번만 초기화할 수 있다. 예전처럼 GPU로 해 보다 실패하면 CPU로 다시 부르면,
+ *   두 번째 호출이 "multiple calls to 'initWasm()' detected"로 같이 실패해서 스티커가 아예 안 만들어졌다.
+ * - 라이브러리가 같은 설정의 초기화 결과를 기억하므로, 설정을 하나로 고정하면 미리 불러오기(preload)와 실제 처리가 같은 엔진을 쓴다.
+ * - WebGPU를 쓸 수 있는 기기는 GPU, 아니면 CPU. GPU를 웹 워커로 돌리는 proxyToWorker는 초기화 실패 원인으로 의심돼서 쓰지 않는다.
  */
-const FAST_CONFIG: Config = { device: 'gpu', proxyToWorker: true }
-/** GPU 쪽이 실패했을 때 되돌아갈 기본 설정 */
-const SAFE_CONFIG: Config = { device: 'cpu' }
+let configPromise: Promise<Config> | null = null
 
-/** GPU(WebGPU)로 먼저 시도하고, 실패하면 CPU로 한 번 더 시도한다 */
-async function removeBackgroundWithFallback(input: ImageSource): Promise<Blob> {
-  try {
-    return await removeBackground(input, FAST_CONFIG)
-  } catch {
-    return removeBackground(input, SAFE_CONFIG)
-  }
+function getRemovalConfig(): Promise<Config> {
+  configPromise ??= (async (): Promise<Config> => {
+    try {
+      const gpu = (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu
+      if (gpu && (await gpu.requestAdapter())) return { device: 'gpu' }
+    } catch {
+      // WebGPU 확인 중 오류가 나면 CPU로 간다
+    }
+    return { device: 'cpu' }
+  })()
+  return configPromise
+}
+
+async function removeImageBackground(input: ImageSource): Promise<Blob> {
+  return removeBackground(input, await getRemovalConfig())
 }
 
 /**
  * 스티커 만들기 화면에 들어올 때 불러 두면, 사용자가 "길게 눌러 배경 지우기"를 하기 전에
- * 누끼 모델(수십 MB)을 미리 내려받아 첫 스티커가 덜 기다린다. 실패해도 무시한다(실제 처리 때 다시 시도).
+ * 누끼 모델(수십 MB)을 미리 내려받아 첫 스티커가 덜 기다린다. 실패해도 여기서는 무시한다.
  */
 export function preloadStickerModel() {
-  void preload(FAST_CONFIG).catch(() => {})
+  void getRemovalConfig()
+    .then((config) => preload(config))
+    .catch(() => {})
 }
 
 /**
@@ -43,14 +53,14 @@ export function preloadStickerModel() {
  * 배경 제거는 전부 브라우저 안에서 처리됨(@imgly/background-removal, 서버 전송 없음).
  * 첫 실행 시 세그멘테이션 모델(수십 MB)을 내려받아 캐시하므로 몇 초 걸릴 수 있음.
  *
- * 속도: 사진을 먼저 줄이고(1024px) → 누끼(WebGPU 지원 기기는 GPU + 별도 스레드) → 결과를 768px로 줄여서 → 테두리를 그린다.
+ * 속도: 사진을 먼저 줄이고(1024px) → 누끼(WebGPU 지원 기기는 GPU, 아니면 CPU) → 결과를 768px로 줄여서 → 테두리를 그린다.
  */
 export async function createSticker(source: ImageSource, options: CreateStickerOptions = {}): Promise<Blob> {
   const input =
     typeof source === 'string' || source instanceof Blob
       ? await resizeImage(source, REMOVE_INPUT_MAX_SIDE, 'image/jpeg')
       : source
-  const cutout = await removeBackgroundWithFallback(input)
+  const cutout = await removeImageBackground(input)
   const smallCutout = await resizeImage(cutout, STICKER_MAX_SIDE, 'image/png')
   return createStickerBorder(smallCutout, options)
 }

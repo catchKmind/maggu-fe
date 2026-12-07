@@ -25,14 +25,14 @@ function getInitialCenter(fallback: [number, number]): Promise<[number, number]>
 }
 
 interface UseMapboxMapOptions {
+  /** 지정하면 내 위치를 묻지 않고 이 위치로 바로 그린다 (예: 특정 장소 지도). 없으면 내 위치 → 못 받으면 잠실 */
   center?: [number, number]
   zoom?: number
+  /** false면 끌기·확대 없이 보기만 하는 지도 (배경용) */
+  interactive?: boolean
 }
 
-export function useMapboxMap({
-  center = DEFAULT_CENTER,
-  zoom = DEFAULT_ZOOM,
-}: UseMapboxMapOptions = {}) {
+export function useMapboxMap({ center, zoom = DEFAULT_ZOOM, interactive = true }: UseMapboxMapOptions = {}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const [map, setMap] = useState<mapboxgl.Map | null>(null)
@@ -43,15 +43,17 @@ export function useMapboxMap({
     let mapInstance: mapboxgl.Map | null = null
     let cancelled = false
 
-    // 기본 위치(경산)를 먼저 그렸다가 내 위치로 날아가지 않도록, 내 위치를 먼저 받고 그 위치로 지도를 처음부터 그린다.
+    // 기본 위치(잠실)를 먼저 그렸다가 내 위치로 날아가지 않도록, 내 위치를 먼저 받고 그 위치로 지도를 처음부터 그린다.
     // 권한 거부·위치 못 받음·시간 초과일 때만 기본 위치로 그린다.
-    getInitialCenter(center).then((initialCenter) => {
+    const initialCenterPromise = center ? Promise.resolve(center) : getInitialCenter(DEFAULT_CENTER)
+    initialCenterPromise.then((initialCenter) => {
       if (cancelled) return
       mapInstance = new mapboxgl.Map({
         container,
         style: 'mapbox://styles/mapbox/streets-v12',
         center: initialCenter,
         zoom,
+        interactive,
         // 지도 글자(지명·도로명)를 앱 언어(ko/en)로 보여준다
         language: i18n.language,
       })
