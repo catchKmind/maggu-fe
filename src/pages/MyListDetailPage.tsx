@@ -104,7 +104,8 @@ export default function MyListDetailPage() {
             title={t('myPage.emptyPlacesTitle')}
             description={t('myPage.emptyPlacesDescription')}
             actionLabel={t('myPage.addPlace')}
-            onAction={() => navigate('/')}
+            // 지도 대신 장소 검색 화면으로 바로 보낸다
+            onAction={() => navigate('/search')}
             topPadding={200}
           />
         ) : (

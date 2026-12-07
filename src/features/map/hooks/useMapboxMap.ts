@@ -3,10 +3,25 @@ import mapboxgl from 'mapbox-gl'
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN
 
-// 경산 정평동 일대. 동촌유원지는 등록된 장소 데이터가 하나도 없어 지도가 비어 보여서,
-// 대구권에서 스팟이 가장 많이 모여있는 곳으로 잡아둠.
-const DEFAULT_CENTER: [number, number] = [128.73487, 35.82631]
+// 서울 잠실역 일대. 내 위치를 못 받았을 때(권한 거부·시간 초과 등)만 쓰는 기본 위치.
+const DEFAULT_CENTER: [number, number] = [127.1001, 37.5133]
 const DEFAULT_ZOOM = 15
+
+/** 내 위치를 기다리는 최대 시간. 넘으면 기본 위치로 그린다 */
+const LOCATE_TIMEOUT_MS = 5000
+
+/** 지도 첫 화면 중심: 내 위치를 받으면 그곳, 못 받으면 fallback */
+function getInitialCenter(fallback: [number, number]): Promise<[number, number]> {
+  if (!('geolocation' in navigator)) return Promise.resolve(fallback)
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => resolve([position.coords.longitude, position.coords.latitude]),
+      () => resolve(fallback),
+      // 최근(5분 이내)에 받은 위치가 있으면 바로 써서 지도가 빨리 뜨게 한다
+      { enableHighAccuracy: false, timeout: LOCATE_TIMEOUT_MS, maximumAge: 5 * 60 * 1000 },
+    )
+  })
+}
 
 interface UseMapboxMapOptions {
   center?: [number, number]
@@ -23,18 +38,28 @@ export function useMapboxMap({
 
   useEffect(() => {
     if (!containerRef.current) return
+    const container = containerRef.current
+    let mapInstance: mapboxgl.Map | null = null
+    let cancelled = false
 
-    const mapInstance = new mapboxgl.Map({
-      container: containerRef.current,
-      style: 'mapbox://styles/mapbox/streets-v12',
-      center,
-      zoom,
+    // 기본 위치(경산)를 먼저 그렸다가 내 위치로 날아가지 않도록, 내 위치를 먼저 받고 그 위치로 지도를 처음부터 그린다.
+    // 권한 거부·위치 못 받음·시간 초과일 때만 기본 위치로 그린다.
+    getInitialCenter(center).then((initialCenter) => {
+      if (cancelled) return
+      mapInstance = new mapboxgl.Map({
+        container,
+        style: 'mapbox://styles/mapbox/streets-v12',
+        center: initialCenter,
+        zoom,
+      })
+      mapRef.current = mapInstance
+      const loaded = mapInstance
+      loaded.on('load', () => setMap(loaded))
     })
-    mapRef.current = mapInstance
-    mapInstance.on('load', () => setMap(mapInstance))
 
     return () => {
-      mapInstance.remove()
+      cancelled = true
+      mapInstance?.remove()
       mapRef.current = null
       setMap(null)
     }
