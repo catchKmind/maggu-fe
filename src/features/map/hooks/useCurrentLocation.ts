@@ -19,8 +19,17 @@ export function useCurrentLocation(map: mapboxgl.Map | null) {
       showUserHeading: false,
     })
     map.addControl(control, 'bottom-right')
-    // addControl 직후에는 컨트롤 준비가 안 됐을 수 있어 다음 틱에 실행한다
-    const timer = window.setTimeout(() => control.trigger(), 0)
+
+    // 지도에 들어오자마자 위치 권한을 요청하고 내 위치로 이동한다.
+    // 컨트롤은 브라우저 권한 상태를 비동기로 확인한 뒤에야 준비되고, 그 전에 trigger()를 부르면
+    // 아무것도 하지 않고 false를 돌려준다. 그래서 준비될 때까지 잠깐씩 다시 시도한다 (최대 약 5초).
+    let attempts = 0
+    let timer: number | undefined
+    const tryTrigger = () => {
+      if (control.trigger() || ++attempts >= 50) return
+      timer = window.setTimeout(tryTrigger, 100)
+    }
+    timer = window.setTimeout(tryTrigger, 0)
 
     return () => {
       window.clearTimeout(timer)

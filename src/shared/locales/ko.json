@@ -110,7 +110,8 @@
     "appSettings": "앱 설정",
     "language": "언어 변경",
     "languageKo": "한국어",
-    "languageEn": "English"
+    "languageEn": "English",
+    "profileSaveFailed": "프로필을 저장하지 못했어요. 다시 시도해 주세요."
   },
   "guestNotice": {
     "title": "게스트는 둘러보기만 할 수 있어요",

@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Camera } from '@capacitor/camera'
 import { MyPageHeader, HeaderTextButton } from '../features/mypage/components/MyPageHeader'
 import { ProfileAvatar } from '../features/mypage/components/ProfileAvatar'
 import { ProfilePhotoCropScreen } from '../features/mypage/components/ProfilePhotoCropScreen'
 import { useMyAccount } from '../features/mypage/hooks/useMyAccount'
+import { useUpdateProfile } from '../features/mypage/hooks/useUpdateProfile'
+import { ApiError } from '../shared/lib/api'
 import { validateNickname, type NicknameError } from '../features/mypage/validateNickname'
 import cameraIcon from '../assets/mypage/icon_camera.svg'
 import xMarkIcon from '../assets/mypage/icon_x_mark_mini.svg'
@@ -19,15 +22,25 @@ const ERROR_KEYS: Record<NicknameError, string> = {
 
 export default function MyProfileEditPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { data: account } = useMyAccount()
+  const updateProfile = useUpdateProfile()
 
   // 입력 전에는 계정 닉네임을 그대로 보여준다.
   const [editedNickname, setEditedNickname] = useState<string | null>(null)
   const nickname = editedNickname ?? account?.nickname ?? ''
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
+  // 새로 고른 사진: Blob / 기본 이미지로 되돌림: null / 아직 안 바꿈: undefined
+  const [photo, setPhoto] = useState<Blob | null | undefined>(undefined)
+  // 새로 고른 사진의 미리보기 주소
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null)
+  const displayPhotoUrl = photo === undefined ? (account?.profileImageUrl ?? null) : photo === null ? null : photoPreviewUrl
+  useEffect(() => () => {
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl)
+  }, [photoPreviewUrl])
   // 사진 보관함에서 고른 원본. 있으면 원형 자르기 화면을 띄운다.
   const [pickedSource, setPickedSource] = useState<string | null>(null)
   const [error, setError] = useState<NicknameError | null>(null)
+  const [saveFailed, setSaveFailed] = useState(false)
 
   const handlePickPhoto = async () => {
     try {
@@ -40,11 +53,22 @@ export default function MyProfileEditPage() {
   }
 
   const handleSave = () => {
+    if (!account || updateProfile.isPending) return
     const nextError = validateNickname(nickname)
     setError(nextError)
+    setSaveFailed(false)
     if (nextError) return
-    // TODO: 프로필 수정(닉네임·사진) API가 아직 없음. 생기면 저장 후 ['myAccount'] 무효화 → 이전 화면으로 이동.
-    // 중복 닉네임 / 금칙어 오류도 그 API 응답으로 표시한다.
+    updateProfile.mutate(
+      { nickname, photo, currentImageKey: account.profileImageKey },
+      {
+        onSuccess: () => navigate(-1),
+        onError: (e) => {
+          // 다른 사용자가 쓰는 닉네임이면 409(USER-001)
+          if (e instanceof ApiError && e.status === 409) setError('duplicated')
+          else setSaveFailed(true)
+        },
+      },
+    )
   }
 
   if (pickedSource) {
@@ -52,10 +76,10 @@ export default function MyProfileEditPage() {
       <ProfilePhotoCropScreen
         source={pickedSource}
         onCancel={() => setPickedSource(null)}
-        onConfirm={(photo) => {
-          // TODO: 프로필 수정 API가 생기면 저장 시 이 Blob을 업로드한다.
-          if (photoUrl) URL.revokeObjectURL(photoUrl)
-          setPhotoUrl(URL.createObjectURL(photo))
+        onConfirm={(cropped) => {
+          // 업로드는 저장을 누를 때 한다
+          setPhoto(cropped)
+          setPhotoPreviewUrl(URL.createObjectURL(cropped))
           setPickedSource(null)
         }}
       />
@@ -64,11 +88,15 @@ export default function MyProfileEditPage() {
 
   return (
     <div className="flex flex-1 flex-col pt-[var(--safe-top,0px)]">
-      <MyPageHeader title={t('myPage.editProfile')} action={<HeaderTextButton onClick={handleSave}>{t('myPage.save')}</HeaderTextButton>} />
+      <MyPageHeader title={t('myPage.editProfile')} action={
+          <HeaderTextButton onClick={handleSave} disabled={!account || updateProfile.isPending}>
+            {t('myPage.save')}
+          </HeaderTextButton>
+        } />
 
       <section className="flex flex-col items-center gap-3 pt-8 pb-[34px]">
         <div className="relative size-[88px]">
-          <ProfileAvatar size={88} src={photoUrl} />
+          <ProfileAvatar size={88} src={displayPhotoUrl} />
           <button
             type="button"
             onClick={handlePickPhoto}
@@ -80,7 +108,7 @@ export default function MyProfileEditPage() {
         </div>
         <button
           type="button"
-          onClick={() => setPhotoUrl(null)}
+          onClick={() => setPhoto(null)}
           className="typo-body-m text-gray-400 underline underline-offset-4"
         >
           {t('myPage.resetPhoto')}
@@ -111,6 +139,7 @@ export default function MyProfileEditPage() {
           {error && (
             <p className="mt-[6px] pl-[2px] typo-body-s text-error">{t(ERROR_KEYS[error])}</p>
           )}
+          {saveFailed && <p className="mt-[6px] pl-[2px] typo-body-s text-error">{t('myPage.profileSaveFailed')}</p>}
         </div>
       </section>
     </div>

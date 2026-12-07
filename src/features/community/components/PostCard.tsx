@@ -121,12 +121,14 @@ export function PostCard({ post }: PostCardProps) {
         </div>
       )}
 
-      <div className="mt-[18px] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <StickerReactionChips postId={postId} reactions={post.stickerReactions} max={3} />
+      <div className="mt-[18px] flex items-start justify-between gap-3">
+        {/* 스티커 칩은 받은 만큼 전부 보여주고, 넘치면 다음 줄로 넘긴다 (Figma: 스티커 공감) */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <StickerReactionChips postId={postId} reactions={post.stickerReactions} />
           <StickerReactionPicker postId={postId} />
         </div>
-        <div className="mr-[9px] flex items-center gap-2">
+        {/* 칩이 여러 줄이 돼도 댓글·스크랩 수는 첫 줄(칩 높이 28px) 가운데에 맞춘다 */}
+        <div className="mr-[9px] flex h-7 shrink-0 items-center gap-2">
           <Stat icon={<CommentIcon />} count={post.commentCount} />
           <button
             type="button"

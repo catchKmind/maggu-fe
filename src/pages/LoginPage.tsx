@@ -8,6 +8,7 @@ import { getRedirectTarget } from '../shared/lib/authRedirect'
 import bgImage from '../assets/main/img_bgd.png'
 import { MapZoomIntro, MAP_ZOOM_MS } from '../features/auth/components/MapZoomIntro'
 import { StickerLogo } from '../features/auth/components/StickerLogo'
+import { LanguageDropdown } from '../features/auth/components/LanguageDropdown'
 
 function AppleIcon() {
   return (
@@ -95,6 +96,10 @@ export default function LoginPage({ onAppleLogin, onGoogleLogin, onGuestLogin }:
         aria-hidden="true"
       >
         <div className="login-swirl" />
+      </div>
+      {/* 언어 선택은 인트로 애니메이션과 상관없이 처음부터 보인다 */}
+      <div className="absolute top-[calc(var(--safe-top,0px)+20px)] right-4 z-20">
+        <LanguageDropdown />
       </div>
       <div className="relative flex flex-1 flex-col items-center pt-[214px]">
         <StickerLogo text={t('title')} className="-m-[28px]" delay={reduceMotion ? 0 : MAP_ZOOM_MS + GRADIENT_MS} />

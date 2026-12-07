@@ -110,7 +110,8 @@
     "appSettings": "App settings",
     "language": "Language",
     "languageKo": "한국어",
-    "languageEn": "English"
+    "languageEn": "English",
+    "profileSaveFailed": "Couldn't save your profile. Please try again."
   },
   "guestNotice": {
     "title": "Guests can only browse",

@@ -51,7 +51,7 @@ export default function MyPage() {
       </div>
       <div className="flex items-center justify-between px-4 py-[18px]">
         <div className="flex items-center gap-3">
-          <ProfileAvatar />
+          <ProfileAvatar src={account?.profileImageUrl} />
           <span className="typo-body-l text-gray-800">
             {account?.nickname}
           </span>

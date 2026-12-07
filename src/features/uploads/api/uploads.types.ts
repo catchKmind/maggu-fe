@@ -1,4 +1,4 @@
-export type UploadDomain = 'STICKER' | 'POST'
+export type UploadDomain = 'STICKER' | 'POST' | 'PROFILE'
 
 export interface PresignedUrlRequest {
   contentType: string
