@@ -73,7 +73,7 @@ export function MapView({ onSpotClick, category }: MapViewProps) {
           type="button"
           aria-label="현재 위치로 이동"
           onClick={returnToCurrentLocation}
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-purple-500 shadow-[0_2px_8px_rgba(70,40,100,0.18)] transition-colors hover:bg-purple-50 active:bg-purple-100"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-purple-500 shadow-[0_2px_8px_rgba(70,40,100,0.18)] transition-colors hover:bg-purple-50 active:bg-purple-100"
         >
           <LocateFixed size={21} strokeWidth={2} aria-hidden="true" />
         </button>
