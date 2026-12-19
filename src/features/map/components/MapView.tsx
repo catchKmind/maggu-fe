@@ -1,5 +1,6 @@
 import 'mapbox-gl/dist/mapbox-gl.css'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { LocateFixed } from 'lucide-react'
 import { useMapboxMap } from '../hooks/useMapboxMap'
 import { useMapViewport } from '../hooks/useMapViewport'
 import { useMapPosts } from '../hooks/useMapPosts'
@@ -23,7 +24,8 @@ interface MapViewProps {
 }
 
 export function MapView({ onSpotClick, category }: MapViewProps) {
-  const { containerRef, map } = useMapboxMap()
+  const { containerRef, map, mapRef } = useMapboxMap()
+  const [locationError, setLocationError] = useState(false)
   const { bounds, zoom } = useMapViewport(map)
 
   const isZoomedIn = zoom !== null && zoom >= MIN_MARKER_ZOOM
@@ -38,9 +40,44 @@ export function MapView({ onSpotClick, category }: MapViewProps) {
 
   usePostMarkers(map, markerItems, onSpotClick)
 
+  const returnToCurrentLocation = () => {
+    if (!navigator.geolocation || !mapRef.current) {
+      setLocationError(true)
+      return
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocationError(false)
+        mapRef.current?.flyTo({
+          center: [coords.longitude, coords.latitude],
+          zoom: Math.max(mapRef.current.getZoom(), 15),
+          essential: true,
+        })
+      },
+      () => setLocationError(true),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+    )
+  }
+
   return (
     <div className="relative flex flex-1 flex-col">
       <div ref={containerRef} className="flex-1" />
+      <div className="absolute right-4 bottom-24 z-10 flex flex-col items-end gap-2">
+        {locationError && (
+          <span role="status" className="rounded-lg bg-white px-3 py-2 text-xs text-gray-700 shadow-md">
+            현재 위치를 확인할 수 없어요
+          </span>
+        )}
+        <button
+          type="button"
+          aria-label="현재 위치로 이동"
+          onClick={returnToCurrentLocation}
+          className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-purple-500 shadow-[0_2px_8px_rgba(70,40,100,0.18)] transition-colors hover:bg-purple-50 active:bg-purple-100"
+        >
+          <LocateFixed size={21} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
       {isOutOfServiceArea(bounds) && (
         <div className="pointer-events-none absolute inset-x-4 top-[calc(var(--safe-top,0px)+59px)] z-10">
           <OutOfServiceNotice />
