@@ -114,6 +114,8 @@
     "language": "언어 변경",
     "languageKo": "한국어",
     "languageEn": "English",
+    "languageTitle": "언어 설정",
+    "languageDescription": "앱에 표시될 언어를 선택해 주세요",
     "profileSaveFailed": "프로필을 저장하지 못했어요. 다시 시도해 주세요.",
     "scrapCountLabel": "스크랩한 글",
     "emptyScrapsTitle": "아직 스크랩한 글이 없어요",

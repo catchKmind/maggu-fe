@@ -114,6 +114,8 @@
     "language": "Language",
     "languageKo": "한국어",
     "languageEn": "English",
+    "languageTitle": "Language",
+    "languageDescription": "Choose the language for the app",
     "profileSaveFailed": "Couldn't save your profile. Please try again.",
     "scrapCountLabel": "Saved posts",
     "emptyScrapsTitle": "No saved posts yet",
