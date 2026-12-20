@@ -1,7 +1,6 @@
 /**
  * Apple Sign-In JS SDK 래퍼 (웹 전용, 팝업 플로우).
- * 네이티브 앱(Capacitor)으로 갈 땐 @capacitor-community/apple-sign-in 같은
- * 네이티브 플러그인으로 교체 필요 — 이 파일은 웹 배포 전용.
+ * 앱(iOS)에서는 native.ts를 쓴다. 어느 쪽을 쓸지는 index.ts가 정한다.
  *
  * 필요한 사전 설정 (Apple Developer 계정에서, 코드로는 할 수 없음):
  * 1. Services ID 생성 + "Sign in with Apple" 활성화
@@ -9,11 +8,7 @@
  * 3. 도메인 소유 확인용 파일을 Apple이 주는 그대로 `/.well-known/apple-developer-domain-association.txt`에 배치
  */
 
-export interface AppleSignInResult {
-  identityToken: string
-  authorizationCode: string
-  fullName?: string
-}
+import type { AppleSignInResult } from './types'
 
 interface AppleAuthorizationResponse {
   authorization: {
@@ -75,7 +70,7 @@ export function loadAppleSdk(): Promise<void> {
   return sdkLoadPromise
 }
 
-export async function signInWithApple(): Promise<AppleSignInResult> {
+export async function signInWithAppleWeb(): Promise<AppleSignInResult> {
   const clientId = import.meta.env.VITE_APPLE_CLIENT_ID
   const redirectURI = import.meta.env.VITE_APPLE_REDIRECT_URI
   if (!clientId || !redirectURI) {
