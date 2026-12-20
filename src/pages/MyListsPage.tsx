@@ -181,6 +181,16 @@ export default function MyListsPage() {
         onCancel={() => setIsConfirmOpen(false)}
         onConfirm={handleDelete}
       />
+
+      {/* 삭제 실패 안내 (공통 확인 팝업, 확인 버튼 하나) */}
+      <ConfirmDialog
+        isOpen={deleteFolders.isError}
+        title={t('myPage.deleteFailed')}
+        description={t('myPage.deleteFailedDescription')}
+        confirmLabel={t('myPage.ok')}
+        onCancel={() => deleteFolders.reset()}
+        onConfirm={() => deleteFolders.reset()}
+      />
     </div>
   )
 }
