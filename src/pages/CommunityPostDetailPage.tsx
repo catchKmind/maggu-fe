@@ -119,7 +119,7 @@ export default function CommunityPostDetailPage() {
             <div className="flex flex-col px-4 pt-[18px] pb-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Avatar name={post.writerNickname} size={32} />
+                  <Avatar name={post.writerNickname} avatarUrl={post.writerProfileImageUrl ?? undefined} size={32} />
                   <div className="flex items-center gap-[6px]">
                     <span className="text-12 leading-[19px] font-medium tracking-[-0.48px] text-gray-900">{post.writerNickname}</span>
                     <span className="text-14 leading-[19px] tracking-[-0.48px] text-gray-400">{formatRelativeTime(post.createdAt)}</span>

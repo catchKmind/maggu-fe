@@ -8,6 +8,7 @@ import { BottomActionButton } from '../features/mypage/components/BottomActionBu
 import { EmptyState } from '../features/mypage/components/EmptyState'
 import { FolderIcon } from '../features/mypage/components/FolderIcon'
 import { usePlaceFolders } from '../features/myplaces/hooks/usePlaceFolders'
+import { useDeletePlaceFolders } from '../features/myplaces/hooks/useDeletePlaceFolders'
 import { useGuestGuard } from '../shared/hooks/useGuestGuard'
 import chevronIcon from '../assets/mypage/icon_chevron_left.svg'
 import plusIcon from '../assets/mypage/icon_plus.svg'
@@ -30,6 +31,7 @@ export default function MyListsPage() {
   const navigate = useNavigate()
   const guard = useGuestGuard()
   const { data: folders = [], isSuccess } = usePlaceFolders()
+  const deleteFolders = useDeletePlaceFolders()
 
   const [isEditing, setIsEditing] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
@@ -50,8 +52,13 @@ export default function MyListsPage() {
   }
 
   const handleDelete = () => {
-    // TODO: 리스트(폴더) 삭제 API가 아직 없음. 생기면 여기서 호출하고 ['placeFolders'] 무효화.
     setIsConfirmOpen(false)
+    deleteFolders.mutate([...selectedIds], {
+      onSuccess: () => {
+        setSelectedIds(new Set())
+        setIsEditing(false)
+      },
+    })
   }
 
   const goToCreate = guard(() => navigate('/my-page/lists/new'))
@@ -123,8 +130,12 @@ export default function MyListsPage() {
                   key={folder.placeFolderId}
                   role="button"
                   tabIndex={0}
-                  onClick={() => toggleSelect(folder.placeFolderId)}
-                  className={`${ROW_CLASS} border ${isSelected ? 'border-gray-700' : 'border-transparent'}`}
+                  aria-disabled={folder.isDefault}
+                  // 기본 리스트는 지울 수 없어서(서버가 403으로 막는다) 선택하지 못하게 흐리게 둔다
+                  onClick={() => !folder.isDefault && toggleSelect(folder.placeFolderId)}
+                  className={`${ROW_CLASS} border ${isSelected ? 'border-gray-700' : 'border-transparent'} ${
+                    folder.isDefault ? 'opacity-50' : ''
+                  }`}
                 >
                   <SelectCheck checked={isSelected} />
                   <FolderIconTile icon={folder.icon} />
@@ -156,7 +167,7 @@ export default function MyListsPage() {
               ? t('myPage.deleteSelectedListsCount', { count: selectedCount })
               : t('myPage.deleteSelectedLists')
           }
-          disabled={selectedCount === 0}
+          disabled={selectedCount === 0 || deleteFolders.isPending}
           onClick={() => setIsConfirmOpen(true)}
         />
       )}

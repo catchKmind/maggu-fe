@@ -4,6 +4,8 @@ import type { StickerReactionItem } from './posts.types'
 export interface CommentResponse {
   commentId: number
   writerNickname: string
+  /** 작성자 프로필 이미지 URL, 없으면 null */
+  writerProfileImageUrl: string | null
   content: string
   likeCount: number
   likedByMe: boolean
@@ -38,8 +40,9 @@ export interface StickerReactionRequest {
 
 export interface StickerReactionResponse {
   postId: number
-  myReactionSticker: string
-  myReactionStickerId: number | null
-  myReactionStickerImageUrl: string | null
+  /** 방금 단 스티커. 취소했으면 null */
+  toggledStickerId: number | null
+  /** 이 글에 내가 단 스티커들 (여러 개 가능) */
+  myReactionStickerIds: number[]
   stickerReactions: StickerReactionItem[]
 }

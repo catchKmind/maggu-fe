@@ -87,7 +87,7 @@ export function CommentItem({
         ) : (
           <>
             <div className="flex items-center gap-2">
-              <Avatar name={comment.writerNickname} size={28} />
+              <Avatar name={comment.writerNickname} avatarUrl={comment.writerProfileImageUrl ?? undefined} size={28} />
               <span className="text-14 font-semibold text-gray-900">{comment.writerNickname}</span>
               <span className="text-13 text-gray-400">{formatRelativeTime(comment.createdAt)}</span>
               {comment.postWriter && <span className="text-13 text-gray-400">· {t('postDetail.author')}</span>}

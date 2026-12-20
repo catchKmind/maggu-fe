@@ -22,6 +22,8 @@ export interface PostSummaryResponse {
   postId: number
   slug: string
   writerNickname: string
+  /** 작성자 프로필 이미지 URL, 없으면 null */
+  writerProfileImageUrl: string | null
   content: string
   imageUrls: string[]
   placeName: string
@@ -39,6 +41,8 @@ export interface PostDetailResponse {
   postId: number
   slug: string
   writerNickname: string
+  /** 작성자 프로필 이미지 URL, 없으면 null */
+  writerProfileImageUrl: string | null
   content: string
   imageUrls: string[]
   placeName: string
@@ -49,8 +53,8 @@ export interface PostDetailResponse {
   scrapCount: number
   scrappedByMe: boolean
   stickerReactionCounts: Record<string, number>
-  myReactionSticker: string
-  myReactionStickerId: number | null
+  /** 이 글에 내가 단 스티커들 (여러 개 가능) */
+  myReactionStickerIds: number[]
   stickerReactions: StickerReactionItem[]
   createdAt: string
   updatedAt: string
@@ -70,6 +74,12 @@ export interface PostCreateRequest {
 export interface PostCreateResponse {
   postId: number
   slug: string
+}
+
+/** 게시글 수정 결과. 수정 요청 body는 작성(PostCreateRequest)과 같다 */
+export interface PostUpdateResponse {
+  postId: number
+  updated: boolean
 }
 
 export interface PostShareResponse {
