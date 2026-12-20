@@ -22,6 +22,7 @@ import PrivacyPolicyPage from '../pages/PrivacyPolicyPage'
 import TermsOfServicePage from '../pages/TermsOfServicePage'
 import NotificationsPage from '../pages/NotificationsPage'
 import NotificationSettingsPage from '../pages/NotificationSettingsPage'
+import LanguageSettingsPage from '../pages/LanguageSettingsPage'
 
 const routes = [
   {
@@ -59,6 +60,7 @@ const routes = [
           { path: 'my-page/lists/new', element: <MyListEditPage /> },
           { path: 'my-page/lists/:folderId', element: <MyListDetailPage /> },
           { path: 'my-page/lists/:folderId/edit', element: <MyListEditPage /> },
+          { path: 'my-page/language', element: <LanguageSettingsPage /> },
           { path: 'notifications', element: <NotificationsPage /> },
           { path: 'notifications/settings', element: <NotificationSettingsPage /> },
           // 라우트는 여기에 추가

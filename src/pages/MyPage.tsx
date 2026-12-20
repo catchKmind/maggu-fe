@@ -7,7 +7,6 @@ import { useSignOut, useWithdraw } from '../features/mypage/hooks/useSignOut'
 import { ProfileAvatar } from '../features/mypage/components/ProfileAvatar'
 import { SettingRow } from '../features/mypage/components/SettingRow'
 import { ConfirmDialog } from '../features/mypage/components/ConfirmDialog'
-import { LanguageSheet } from '../features/mypage/components/LanguageSheet'
 import { maskEmail } from '../features/mypage/maskEmail'
 import pencilIcon from '../assets/mypage/icon_pencil.svg'
 
@@ -38,7 +37,6 @@ export default function MyPage() {
   const signOut = useSignOut()
   const withdraw = useWithdraw()
   const [dialog, setDialog] = useState<AccountDialog>(null)
-  const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false)
 
   return (
     <div className="relative flex flex-1 flex-col pt-[var(--safe-top,0px)] pb-[140px]">
@@ -100,7 +98,7 @@ export default function MyPage() {
           label={t('myPage.language')}
           value={t(i18n.language === 'en' ? 'myPage.languageEn' : 'myPage.languageKo')}
           showChevron
-          onClick={() => setIsLanguageSheetOpen(true)}
+          onClick={() => navigate('/my-page/language')}
         />
       </section>
 
@@ -123,7 +121,6 @@ export default function MyPage() {
         </button>
       </div>
 
-      <LanguageSheet isOpen={isLanguageSheetOpen} onClose={() => setIsLanguageSheetOpen(false)} />
       <ConfirmDialog
         isOpen={dialog === 'logout'}
         title={t('myPage.logoutConfirm')}
