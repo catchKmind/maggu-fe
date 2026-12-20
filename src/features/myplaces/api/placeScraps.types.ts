@@ -10,3 +10,9 @@ export interface PlaceScrapCreateResponse {
   stickerId: number
   placeFolderId: number
 }
+
+/** 장소 다중 삭제 (최대 100개) */
+export interface PlaceScrapsDeleteRequest {
+  placeFolderId: number
+  placeScrapIds: number[]
+}

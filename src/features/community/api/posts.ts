@@ -15,6 +15,7 @@ import type {
   PostSummaryResponse,
   SearchAutocompleteResponse,
   SearchPostsParams,
+  PostUpdateResponse,
 } from './posts.types'
 
 // POST-API
@@ -35,6 +36,11 @@ export function createPost(body: PostCreateRequest) {
 // 게시글 상세 조회
 export function getPostDetail(postId: number) {
   return api.get<ApiResponse<PostDetailResponse>>(`${POSTS_PATH}/${postId}`).then((res) => res.data)
+}
+
+// 게시글 수정 (작성자 본인만). body는 작성과 같고, 사진은 전체 교체라 남길 사진의 objectKey도 다시 보낸다
+export function updatePost(postId: number, body: PostCreateRequest) {
+  return api.patch<ApiResponse<PostUpdateResponse>>(`${POSTS_PATH}/${postId}`, body).then((res) => res.data)
 }
 
 // 게시글 삭제

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useSlideSheet } from '../../../shared/hooks/useSlideSheet'
 import { PhotoGrid } from '../../../shared/components/PhotoGrid'
 import { PhotoViewer } from '../../../shared/components/PhotoViewer'
+import { ApiError } from '../../../shared/lib/api'
 import { JsonLd } from '../../../shared/components/JsonLd'
 import { toImageUrl } from '../../../shared/lib/imageUrl'
 import { useContentFeed } from '../hooks/useContentFeed'
@@ -109,7 +110,16 @@ export function PlaceDetailSheet({ spot, onClose }: PlaceDetailSheetProps) {
   const { data: contentFeed, isLoading: isFeedLoading, isError: isFeedError } = useContentFeed(spot?.tourismContentId ?? null, feedSort)
   const [isHoursOpen, setIsHoursOpen] = useState(false)
   const feedItems = contentFeed?.content ?? []
-  const { data: spotDetail, isLoading: isSpotLoading } = useMapSpot(spot?.tourismContentId ?? null)
+  const {
+    data: spotDetail,
+    isLoading: isSpotLoading,
+    isError: isSpotError,
+    error: spotError,
+    refetch: refetchSpot,
+    isFetching: isSpotFetching,
+  } = useMapSpot(spot?.tourismContentId ?? null)
+  // 없는 장소(404)는 다시 시도해도 같아서 버튼 없이 안내만, 그 밖의 실패는 다시 시도 버튼을 준다
+  const isSpotNotFound = spotError instanceof ApiError && spotError.status === 404
 
   const [sheetTop, setSheetTop] = useState(PEEK_TOP)
   const [isScrapSheetOpen, setIsScrapSheetOpen] = useState(false)
@@ -240,6 +250,25 @@ export function PlaceDetailSheet({ spot, onClose }: PlaceDetailSheetProps) {
               </div>
             )}
 
+            {/* 상세를 못 불러오면 정보가 원래 없는 장소처럼 보이지 않도록 실패를 알린다 */}
+            {isSpotError && (
+              <div className="mt-6 flex flex-col items-center gap-3 rounded-lg bg-gray-50 px-4 py-6 text-center">
+                <span className="typo-body-m text-gray-500">
+                  {t(isSpotNotFound ? 'placeDetail.detailNotFound' : 'placeDetail.detailError')}
+                </span>
+                {!isSpotNotFound && (
+                  <button
+                    type="button"
+                    onClick={() => void refetchSpot()}
+                    disabled={isSpotFetching}
+                    className="rounded-lg bg-white px-3 py-2 typo-body-m text-gray-700 disabled:opacity-50"
+                  >
+                    {t(isSpotFetching ? 'placeDetail.detailRetrying' : 'placeDetail.detailRetry')}
+                  </button>
+                )}
+              </div>
+            )}
+
             {photos.length > 0 && (
               <PhotoGrid
                 photos={photos}
@@ -250,7 +279,7 @@ export function PlaceDetailSheet({ spot, onClose }: PlaceDetailSheetProps) {
                 onPhotoClick={setViewerIndex}
               />
             )}
-            {photos.length === 0 && !isSpotLoading && (
+            {photos.length === 0 && !isSpotLoading && !isSpotError && (
               <div className="mt-6 flex h-[162px] flex-col items-center justify-center gap-2 rounded-lg bg-gray-50 text-gray-400">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" strokeWidth="1.5" />

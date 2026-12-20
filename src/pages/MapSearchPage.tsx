@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SearchSuggestionItem } from '../shared/components/SearchSuggestionItem'
@@ -8,8 +8,11 @@ import { useSearchMapSpots } from '../features/map/hooks/useSearchMapSpots'
 import { useSearchMapPosts } from '../features/map/hooks/useSearchMapPosts'
 import { PlaceDetailSheet } from '../features/map/components/PlaceDetailSheet'
 import { PlaceResultItem } from '../features/map/components/PlaceResultItem'
-import type { FeedSort } from '../features/map/api/mapSearch.types'
+import { SearchResultsMap } from '../features/map/components/SearchResultsMap'
 import type { MapSpotDetail } from '../features/map/api/mapSpots.types'
+import type { FeedSort } from '../features/map/api/mapSearch.types'
+import { toPhotoSpotFromDetail } from '../features/map/mappers/toPhotoSpotFromDetail'
+import { toImageUrl } from '../shared/lib/imageUrl'
 import type { PhotoSpot } from '../features/map/types'
 
 type SearchTab = 'place' | 'popular' | 'recent'
@@ -19,21 +22,6 @@ const TABS: { key: SearchTab; labelKey: string }[] = [
   { key: 'popular', labelKey: 'searchPage.tabs.popular' },
   { key: 'recent', labelKey: 'searchPage.tabs.recent' },
 ]
-
-function toPhotoSpot(place: MapSpotDetail, categoryLabel: string): PhotoSpot {
-  return {
-    id: place.contentId,
-    lng: place.lng,
-    lat: place.lat,
-    name: place.title,
-    photos: place.images,
-    category: categoryLabel,
-    address: place.addr ?? undefined,
-    hours: place.businessHours ?? undefined,
-    phone: place.tel ?? undefined,
-    tourismContentId: place.contentId,
-  }
-}
 
 function BackIcon() {
   return (
@@ -86,6 +74,12 @@ export default function MapSearchPage() {
     setSubmittedKeyword(null)
     onChange(e)
   }
+
+  // 목록·지도 핀 어느 쪽을 눌러도 같은 장소 상세 시트를 연다 (지도 핀이 매번 다시 꽂히지 않게 고정된 함수로 둔다)
+  const openPlace = useCallback(
+    (place: MapSpotDetail) => setSelectedSpot(toPhotoSpotFromDetail(place, t(`placeDetail.contentType.${place.contentType}`))),
+    [t],
+  )
 
   const posts = postFeed?.content ?? []
   const isError = activeTab === 'place' ? isPlaceError : isPostError
@@ -155,11 +149,11 @@ export default function MapSearchPage() {
             ))}
           </div>
 
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex flex-1 flex-col overflow-y-auto">
             {isError && <p className="px-5 py-8 text-center text-14 text-gray-400">{t('searchPage.error')}</p>}
 
             {!isError && activeTab === 'place' && (
-              <div className="flex flex-col">
+              <div className="flex flex-1 flex-col">
                 {places?.length === 0 && (
                   <p className="px-5 py-8 text-center text-14 text-gray-400">{t('searchPage.empty')}</p>
                 )}
@@ -167,9 +161,11 @@ export default function MapSearchPage() {
                   <PlaceResultItem
                     key={place.contentId}
                     place={place}
-                    onClick={() => setSelectedSpot(toPhotoSpot(place, t(`placeDetail.contentType.${place.contentType}`)))}
+                    onClick={() => openPlace(place)}
                   />
                 ))}
+                {/* 결과 목록 아래 남는 공간에 검색된 장소들을 핀으로 보여주는 지도 */}
+                {places && places.length > 0 && <SearchResultsMap places={places} onSelect={openPlace} />}
               </div>
             )}
 
@@ -183,7 +179,8 @@ export default function MapSearchPage() {
                     onClick={() => navigate(`/community/posts/${post.postId}`)}
                     className="block h-[197px] w-full overflow-hidden rounded-lg"
                   >
-                    <img src={post.imageUrl} alt="" className="size-full object-cover" />
+                    {/* 서버가 이미지 경로(POST/…)만 내려줘서 CloudFront 주소를 붙인다 */}
+                    <img src={toImageUrl(post.imageUrl)} alt="" className="size-full object-cover" />
                   </button>
                 ))}
               </div>

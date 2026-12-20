@@ -7,26 +7,35 @@ import { ConfirmDialog } from '../features/mypage/components/ConfirmDialog'
 import { SelectCheck } from '../features/mypage/components/SelectCheck'
 import { BottomActionButton } from '../features/mypage/components/BottomActionButton'
 import { PlaceResultItem } from '../features/map/components/PlaceResultItem'
+import { PlaceDetailSheet } from '../features/map/components/PlaceDetailSheet'
+import { toPhotoSpotFromDetail } from '../features/map/mappers/toPhotoSpotFromDetail'
+import type { PhotoSpot } from '../features/map/types'
 import { useMapSpot } from '../features/map/hooks/useMapSpot'
 import { usePlaceFolderScraps } from '../features/myplaces/hooks/usePlaceFolderScraps'
+import { useDeletePlaceScraps } from '../features/myplaces/hooks/useDeletePlaceScraps'
 import type { PlaceScrapResponse } from '../features/myplaces/api/placeFolderScraps.types'
 import { useLoadMoreOnVisible } from '../shared/hooks/useLoadMoreOnVisible'
 import mapPinIcon from '../assets/mypage/icon_map_pin.svg'
 
 /**
- * 장소 삭제 API가 아직 없어서(명세에는 저장 목록 조회만 있다) 편집/삭제 UI는 숨겨 둔다.
- * API가 생기면 true로 바꾸고 handleDelete를 삭제 호출로 교체한다.
- */
-const DELETE_API_READY = false
-
-/**
  * 저장한 장소 한 줄. 목록 응답에는 이름·주소만 있어서, 사진·분류·영업 정보는 장소 상세(useMapSpot)로 채운다.
  * 상세를 불러오는 동안이나 실패했을 때는 목록 응답의 이름·주소만 보여준다.
+ * onSelect가 있으면(편집 중이 아닐 때) 줄을 눌러 장소 상세 시트를 연다.
  */
-function PlaceScrapRow({ scrap }: { scrap: PlaceScrapResponse }) {
+function PlaceScrapRow({ scrap, onSelect }: { scrap: PlaceScrapResponse; onSelect?: (spot: PhotoSpot) => void }) {
+  const { t } = useTranslation('map')
   const { data: place } = useMapSpot(scrap.tourismContentId)
 
-  if (place) return <PlaceResultItem place={place} />
+  if (place) {
+    return (
+      <PlaceResultItem
+        place={place}
+        onClick={
+          onSelect && (() => onSelect(toPhotoSpotFromDetail(place, t(`placeDetail.contentType.${place.contentType}`))))
+        }
+      />
+    )
+  }
 
   return (
     <div className="flex flex-col gap-2 px-5 py-4">
@@ -48,6 +57,7 @@ export default function MyListDetailPage() {
   const placeFolderId = folderId === undefined ? null : Number(folderId)
 
   const scrapsQuery = usePlaceFolderScraps(placeFolderId)
+  const deleteScraps = useDeletePlaceScraps()
   const firstPage = scrapsQuery.data?.pages[0]
   const places = scrapsQuery.data?.pages.flatMap((page) => page.placeScraps.content) ?? []
   const loadMoreRef = useLoadMoreOnVisible(
@@ -58,6 +68,7 @@ export default function MyListDetailPage() {
   const [isEditing, setIsEditing] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const [selectedSpot, setSelectedSpot] = useState<PhotoSpot | null>(null)
 
   const toggleEditing = () => {
     setIsEditing((prev) => !prev)
@@ -74,10 +85,17 @@ export default function MyListDetailPage() {
   }
 
   const handleDelete = () => {
-    // TODO: 장소 삭제 API가 생기면 선택한 placeScrapId들을 지우고 ['placeFolderScraps']를 다시 불러온다.
     setIsConfirmOpen(false)
-    setSelectedIds(new Set())
-    setIsEditing(false)
+    if (placeFolderId === null) return
+    deleteScraps.mutate(
+      { placeFolderId, placeScrapIds: [...selectedIds] },
+      {
+        onSuccess: () => {
+          setSelectedIds(new Set())
+          setIsEditing(false)
+        },
+      },
+    )
   }
 
   const selectedCount = selectedIds.size
@@ -87,7 +105,6 @@ export default function MyListDetailPage() {
       <MyPageHeader
         title={firstPage?.placeFolder.name ?? ''}
         action={
-          DELETE_API_READY &&
           places.length > 0 && (
             <HeaderTextButton onClick={toggleEditing}>{isEditing ? t('myPage.done') : t('myPage.edit')}</HeaderTextButton>
           )
@@ -123,7 +140,7 @@ export default function MyListDetailPage() {
                 if (!isEditing) {
                   return (
                     <div key={scrap.placeScrapId} className="border-b border-gray-100">
-                      <PlaceScrapRow scrap={scrap} />
+                      <PlaceScrapRow scrap={scrap} onSelect={setSelectedSpot} />
                     </div>
                   )
                 }
@@ -163,7 +180,7 @@ export default function MyListDetailPage() {
               ? t('myPage.deleteSelectedPlacesCount', { count: selectedCount })
               : t('myPage.deleteSelectedPlaces')
           }
-          disabled={selectedCount === 0}
+          disabled={selectedCount === 0 || deleteScraps.isPending}
           onClick={() => setIsConfirmOpen(true)}
         />
       )}
@@ -177,6 +194,9 @@ export default function MyListDetailPage() {
         onCancel={() => setIsConfirmOpen(false)}
         onConfirm={handleDelete}
       />
+
+      {/* 저장한 장소를 누르면 지도·검색과 같은 장소 상세 시트를 띄운다 */}
+      <PlaceDetailSheet spot={selectedSpot} onClose={() => setSelectedSpot(null)} />
     </div>
   )
 }

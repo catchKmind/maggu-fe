@@ -8,6 +8,7 @@ export function toCommunityPost(summary: PostSummaryResponse): CommunityPost {
     author: {
       id: summary.writerNickname,
       name: summary.writerNickname,
+      avatarUrl: summary.writerProfileImageUrl ?? undefined,
     },
     createdAgo: formatRelativeTime(summary.createdAt),
     content: summary.content,
