@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAppleLogin } from '../features/auth/hooks/useAppleLogin'
 import { useGuestLogin } from '../features/auth/hooks/useGuestLogin'
-import { loadAppleSdk } from '../shared/lib/appleSignIn'
+import { isAppleSignInCanceled, loadAppleSdk } from '../shared/lib/appleSignIn'
 import { getRedirectTarget } from '../shared/lib/authRedirect'
 import bgImage from '../assets/main/img_bgd.png'
 import { MapZoomIntro, MAP_ZOOM_MS } from '../features/auth/components/MapZoomIntro'
@@ -85,7 +85,7 @@ export default function LoginPage({ onAppleLogin, onGuestLogin }: LoginPageProps
         className="login-intro-actions relative flex w-full flex-col gap-3 px-4 pb-[calc(var(--safe-bottom)+100px)]"
         style={{ animationDelay: `${MAP_ZOOM_MS + GRADIENT_MS + 500}ms` }}
       >
-        {appleLogin.isError && <p className="text-center text-13 text-error">{t('appleLoginError')}</p>}
+        {appleLogin.isError && !isAppleSignInCanceled(appleLogin.error) && <p className="text-center text-13 text-error">{t('appleLoginError')}</p>}
         {guestLogin.isError && <p className="text-center text-13 text-error">{t('guestLoginError')}</p>}
         <button
           type="button"
