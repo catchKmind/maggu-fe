@@ -9,8 +9,29 @@ import { useCreateSticker } from '../../sticker/hooks/useCreateSticker'
 import { StickerCreateScreen } from '../../../shared/sticker/StickerCreateScreen'
 import { DEFAULT_FOLDER_ICON, FOLDER_ICON_OPTIONS } from '../folderIcons'
 import { PlaceMapBackdrop } from './PlaceMapBackdrop'
+import { getApiErrorCode } from '../../../shared/lib/api'
+import { ConfirmDialog } from '../../mypage/components/ConfirmDialog'
 
 type ScrapStep = 'folder' | 'newFolder' | 'sticker' | 'confirm'
+
+/**
+ * 스크랩 실패 사유별 안내 문구와, 팝업을 닫은 뒤 돌아갈 단계 (서버 에러 코드 기준).
+ * 이미 저장한 리스트·없는 리스트면 리스트 고르기로, 쓸 수 없는 스티커면 스티커 고르기로 돌려보낸다.
+ */
+function scrapErrorInfo(error: unknown): { messageKey: string; backTo: ScrapStep | null } {
+  switch (getApiErrorCode(error)) {
+    case 'PLACE-004':
+      return { messageKey: 'placeScrap.errorDuplicate', backTo: 'folder' }
+    case 'STICKER-001':
+    case 'STICKER-002':
+      return { messageKey: 'placeScrap.errorSticker', backTo: 'sticker' }
+    case 'PLACE-002':
+    case 'PLACE-003':
+      return { messageKey: 'placeScrap.errorFolder', backTo: 'folder' }
+    default:
+      return { messageKey: 'placeScrap.error', backTo: null }
+  }
+}
 
 const ICON_OPTIONS = FOLDER_ICON_OPTIONS
 
@@ -130,6 +151,12 @@ export function PlaceScrapSheet({
   // 스티커 고르기 → 확인으로 넘어가도 지도를 새로 그리지 않도록 두 화면 모두 같은 자리(첫 번째 자식)에 둔다
   const mapBackdrop =
     placeLng !== undefined && placeLat !== undefined ? <PlaceMapBackdrop lng={placeLng} lat={placeLat} /> : null
+
+  const scrapError = createScrap.isError ? scrapErrorInfo(createScrap.error) : null
+  const closeScrapError = () => {
+    if (scrapError?.backTo) setStep(scrapError.backTo)
+    createScrap.reset()
+  }
 
   if (step === 'folder') {
     return (
@@ -434,8 +461,17 @@ export function PlaceScrapSheet({
             {t('placeScrap.save')}
           </button>
         </div>
-        {createScrap.isError && <p className="mt-2 text-center text-13 text-error">{t('placeScrap.error')}</p>}
       </div>
+
+      {/* 저장 실패는 공통 확인 팝업으로 알린다. 이 화면(z-[70]) 위에 떠야 해서 z-index를 올린다 */}
+      <ConfirmDialog
+        isOpen={scrapError !== null}
+        title={t(scrapError?.messageKey ?? 'placeScrap.error')}
+        confirmLabel={t('placeScrap.errorConfirm')}
+        onCancel={closeScrapError}
+        onConfirm={closeScrapError}
+        zIndexClassName="z-[80]"
+      />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { preload, removeBackground, type Config, type ImageSource } from '@imgly/background-removal'
 import { createStickerBorder } from './createStickerBorder'
 import { resizeImage } from './resizeImage'
+import { reloadIfStaleChunk } from '../lib/reloadOnStaleChunk'
 
 export interface CreateStickerOptions {
   borderWidth?: number
@@ -35,7 +36,13 @@ function getRemovalConfig(): Promise<Config> {
 }
 
 async function removeImageBackground(input: ImageSource): Promise<Blob> {
-  return removeBackground(input, await getRemovalConfig())
+  try {
+    return await removeBackground(input, await getRemovalConfig())
+  } catch (error) {
+    // 배포 전에 열어 둔 탭이면 누끼 엔진 파일이 서버에서 사라져 못 불러온다 → 새로고침해서 새 배포를 받는다
+    reloadIfStaleChunk(error)
+    throw error
+  }
 }
 
 /**

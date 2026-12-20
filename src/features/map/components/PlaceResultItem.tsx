@@ -15,11 +15,12 @@ export function PlaceResultItem({ place, onClick }: PlaceResultItemProps) {
   const className = 'flex w-full flex-col gap-2 px-5 py-4 text-left'
   const content = (
     <>
-      <div className="flex items-center gap-2">
-        <span className="text-18 font-bold text-gray-900">{place.title}</span>
-        <span className="text-14 text-gray-500">{t(`placeDetail.contentType.${place.contentType}`)}</span>
+      {/* 이름이 길면 이름만 줄바꿈되고, 분류·스크랩 수는 글자 단위로 쪼개지지 않게 한 덩어리로 둔다 */}
+      <div className="flex items-baseline gap-2">
+        <span className="min-w-0 text-18 font-bold text-gray-900">{place.title}</span>
+        <span className="shrink-0 text-14 whitespace-nowrap text-gray-500">{t(`placeDetail.contentType.${place.contentType}`)}</span>
         {place.placeScrapCount !== null && place.placeScrapCount > 0 && (
-          <span className="text-14 text-gray-500">🔥 x {place.placeScrapCount}</span>
+          <span className="shrink-0 text-14 whitespace-nowrap text-gray-500">🔥 x {place.placeScrapCount}</span>
         )}
       </div>
 

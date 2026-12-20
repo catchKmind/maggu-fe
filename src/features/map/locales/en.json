@@ -1,6 +1,10 @@
 {
   "placeholder": "Map area",
   "outOfService": "We currently only serve South Korea.",
+  "currentLocation": {
+    "button": "Go to my location",
+    "error": "Couldn't find your current location"
+  },
   "tags": {
     "hotplace": "Hot Place",
     "cafe": "Cafe",
@@ -12,6 +16,10 @@
     "popular": "Popular",
     "recent": "Recent Posts",
     "close": "Close",
+    "detailError": "Couldn't load place details",
+    "detailNotFound": "Place details aren't available",
+    "detailRetry": "Try again",
+    "detailRetrying": "Loading…",
     "contentType": {
       "12": "Tourist Spot",
       "14": "Cultural Facility",
@@ -59,7 +67,11 @@
     "confirmPrompt": "Save with this sticker?",
     "save": "Save",
     "noStickers": "You don't have any stickers yet",
-    "error": "Couldn't scrap this place"
+    "error": "Couldn't scrap this place",
+    "errorDuplicate": "This place is already saved in this list",
+    "errorSticker": "This sticker can't be used. Please pick another one",
+    "errorFolder": "This list couldn't be found. Please pick another one",
+    "errorConfirm": "OK"
   },
   "placePage": {
     "address": "Address",

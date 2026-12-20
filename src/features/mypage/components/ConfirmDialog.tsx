@@ -2,14 +2,17 @@ interface ConfirmDialogProps {
   isOpen: boolean
   title: string
   description?: string
-  cancelLabel: string
+  /** 없으면 확인 버튼 하나만 있는 안내 팝업이 된다 */
+  cancelLabel?: string
   confirmLabel: string
   onCancel: () => void
   onConfirm: () => void
   isPending?: boolean
+  /** 다른 전체 화면(예: 장소 스크랩 z-[70]) 위에 띄워야 할 때 더 높은 z-index를 넘긴다 */
+  zIndexClassName?: string
 }
 
-/** 마이페이지 확인 팝업 (Figma: mypage/confirm dialog) - 로그아웃 / 회원 탈퇴 / 삭제 확인 */
+/** 확인 팝업 (Figma: mypage/confirm dialog) - 로그아웃 / 회원 탈퇴 / 삭제 확인 / 실패 안내 */
 export function ConfirmDialog({
   isOpen,
   title,
@@ -19,11 +22,12 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
   isPending,
+  zIndexClassName = 'z-50',
 }: ConfirmDialogProps) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-8" onClick={onCancel}>
+    <div className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center bg-black/45 px-8`} onClick={onCancel}>
       <div
         role="dialog"
         aria-modal="true"
@@ -37,13 +41,15 @@ export function ConfirmDialog({
           )}
         </div>
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 rounded-[10px] bg-gray-100 pt-[14px] pb-[13px] typo-body-m text-gray-700"
-          >
-            {cancelLabel}
-          </button>
+          {cancelLabel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="flex-1 rounded-[10px] bg-gray-100 pt-[14px] pb-[13px] typo-body-m text-gray-700"
+            >
+              {cancelLabel}
+            </button>
+          )}
           <button
             type="button"
             onClick={onConfirm}

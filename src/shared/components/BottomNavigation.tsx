@@ -20,7 +20,7 @@ export function BottomNavigation() {
           end={item.end}
           className={({ isActive }) =>
             [
-              'flex h-full w-[82px] items-center justify-center rounded-lg font-condensed text-14 leading-[15.235px] font-semibold text-purple-400 transition-colors',
+              'flex h-full w-[82px] items-center justify-center rounded-lg font-condensed text-14 leading-[15.235px] font-semibold text-purple-400 transition-colors hover:bg-purple-50 hover:text-purple-500',
               isActive ? 'bg-purple-50 backdrop-blur-[4px]' : '',
             ].join(' ')
           }

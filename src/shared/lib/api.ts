@@ -30,6 +30,17 @@ export class ApiError extends Error {
   }
 }
 
+/** 서버가 내려준 에러 코드(예: 'PLACE-004'). 에러 본문이 JSON이 아니거나 코드가 없으면 null */
+export function getApiErrorCode(error: unknown): string | null {
+  if (!(error instanceof ApiError)) return null
+  try {
+    const body = JSON.parse(error.message) as { code?: unknown }
+    return typeof body.code === 'string' ? body.code : null
+  } catch {
+    return null
+  }
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   // 게스트는 둘러보기만 가능하다. 서버로 보내기 전에 쓰기 요청(GET이 아닌 것)을 막고 안내 팝업을 띄운다.
   if ((options?.method ?? 'GET') !== 'GET') {
