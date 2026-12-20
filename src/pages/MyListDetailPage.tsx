@@ -195,6 +195,16 @@ export default function MyListDetailPage() {
         onConfirm={handleDelete}
       />
 
+      {/* 삭제 실패 안내 (공통 확인 팝업, 확인 버튼 하나) */}
+      <ConfirmDialog
+        isOpen={deleteScraps.isError}
+        title={t('myPage.deleteFailed')}
+        description={t('myPage.deleteFailedDescription')}
+        confirmLabel={t('myPage.ok')}
+        onCancel={() => deleteScraps.reset()}
+        onConfirm={() => deleteScraps.reset()}
+      />
+
       {/* 저장한 장소를 누르면 지도·검색과 같은 장소 상세 시트를 띄운다 */}
       <PlaceDetailSheet spot={selectedSpot} onClose={() => setSelectedSpot(null)} />
     </div>

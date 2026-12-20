@@ -1,4 +1,4 @@
-import { getAuthToken } from './authToken'
+import { getAuthToken, isTokenExpired } from './authToken'
 import { isNativeApp } from './platform'
 import { useAppStore } from '../../stores/useAppStore'
 
@@ -41,6 +41,26 @@ export function getApiErrorCode(error: unknown): string | null {
   }
 }
 
+/** 로그인이 아직 유효한지 확인할 때 부르는 API (가볍고, 로그인만 되어 있으면 항상 200) */
+const SESSION_CHECK_PATH = '/api/v1/users/me'
+
+/**
+ * 401을 받았을 때 정말 로그인이 풀린 건지 확인한다.
+ * 서버는 없는 주소(예: 아직 배포 안 된 API)로 요청해도 404가 아니라 401을 돌려줘서,
+ * 401만 보고 로그아웃시키면 멀쩡한 사용자가 로그인 화면으로 튕긴다 (예: 리스트에서 장소 삭제).
+ * 토큰이 만료됐거나, 내 정보 조회까지 401이면 진짜 로그인이 풀린 것이다.
+ */
+async function isSessionLost(token: string | null): Promise<boolean> {
+  if (!token || isTokenExpired(token)) return true
+  try {
+    const res = await fetch(`${BASE_URL}${SESSION_CHECK_PATH}`, { headers: { Authorization: `Bearer ${token}` } })
+    return res.status === 401
+  } catch {
+    // 네트워크 오류면 로그인 상태는 판단할 수 없으니 그대로 둔다
+    return false
+  }
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   // 게스트는 둘러보기만 가능하다. 서버로 보내기 전에 쓰기 요청(GET이 아닌 것)을 막고 안내 팝업을 띄운다.
   if ((options?.method ?? 'GET') !== 'GET') {
@@ -63,8 +83,8 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   // (토큰만 남아있으면 로그인된 것으로 취급돼 모든 요청이 조용히 401로 실패하기 때문)
   // 502·503 같은 서버 오류는 토큰 문제가 아니므로 로그아웃시키지 않는다.
   // 서버가 잠깐 죽었다고 로그인이 풀리면 복구된 뒤에도 다시 로그인해야 해서, 에러만 던지고 각 화면의 에러 UI에 맡긴다.
-  if (res.status === 401) {
-    // anonymous로 바뀌면 RequireAuth가 현재 주소를 redirect로 달아 로그인 화면으로 보낸다
+  // anonymous로 바뀌면 RequireAuth가 현재 주소를 redirect로 달아 로그인 화면으로 보낸다
+  if (res.status === 401 && (await isSessionLost(token))) {
     useAppStore.getState().signOut()
   }
   if (!res.ok) throw new ApiError(res.status, await res.text())
