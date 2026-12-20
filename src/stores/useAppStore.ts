@@ -1,7 +1,12 @@
 import { create } from 'zustand'
-import { clearAuthToken, getAuthToken, setAuthToken } from '../shared/lib/authToken'
+import { clearAuthToken, getAuthToken, isTokenExpired, setAuthToken } from '../shared/lib/authToken'
 
 const GUEST_KEY = 'maggu-guest'
+/**
+ * 게스트는 "이 탭을 열어 둔 동안"만 유지한다 (sessionStorage: 새로고침은 유지, 새 탭·브라우저 재시작이면 사라짐).
+ * 게스트 상태가 계속 남으면 다음에 들어와도 로그인 화면이 아니라 지도로 바로 가 버려서다.
+ */
+const GUEST_SESSION_KEY = 'maggu-guest-session'
 
 /**
  * 회원 상태.
@@ -19,19 +24,43 @@ function readGuest(): boolean {
   }
 }
 
+function hasGuestSession(): boolean {
+  try {
+    return sessionStorage.getItem(GUEST_SESSION_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 function writeGuest(isGuest: boolean) {
   try {
-    if (isGuest) localStorage.setItem(GUEST_KEY, '1')
-    else localStorage.removeItem(GUEST_KEY)
+    if (isGuest) {
+      localStorage.setItem(GUEST_KEY, '1')
+      sessionStorage.setItem(GUEST_SESSION_KEY, '1')
+    } else {
+      localStorage.removeItem(GUEST_KEY)
+      sessionStorage.removeItem(GUEST_SESSION_KEY)
+    }
   } catch {
     // 저장소를 못 쓰는 환경이면 이번 실행 동안만 게스트로 취급한다
   }
 }
 
-/** 새로고침 시 저장된 토큰·게스트 표시로 상태를 복원한다 */
+/**
+ * 앱을 열 때 저장된 토큰·게스트 표시로 로그인 상태를 정한다. 이 값으로 첫 화면이 갈린다
+ * (로그인 상태면 지도, 아니면 로그인 화면 — routeGuards).
+ * - 토큰이 없거나 만료됐으면 로그인 안 된 상태 (만료 토큰으로 지도에 들어갔다가 401로 튕기지 않게)
+ * - 게스트인데 이번 탭에서 시작한 게 아니면 로그인 안 된 상태 (새로 들어오면 로그인 화면부터)
+ */
 function readInitialStatus(): AuthStatus {
-  if (!getAuthToken()) return 'anonymous'
-  return readGuest() ? 'guest' : 'member'
+  const token = getAuthToken()
+  const isGuest = readGuest()
+  if (!token || isTokenExpired(token) || (isGuest && !hasGuestSession())) {
+    clearAuthToken()
+    writeGuest(false)
+    return 'anonymous'
+  }
+  return isGuest ? 'guest' : 'member'
 }
 
 interface AppState {
@@ -65,3 +94,18 @@ export const useAppStore = create<AppState>((set) => ({
 
 export const selectIsLoggedIn = (s: AppState) => s.status !== 'anonymous'
 export const selectIsGuest = (s: AppState) => s.status === 'guest'
+
+/**
+ * 앱을 켜 둔 채 토큰이 만료되면(1시간), 다른 앱에 갔다가 돌아오거나 창을 다시 볼 때 로그아웃시켜 로그인 화면으로 보낸다.
+ * (그대로 두면 다음 API 요청이 401로 실패할 때까지 로그인된 화면이 남는다)
+ */
+function signOutIfTokenExpired() {
+  if (document.visibilityState !== 'visible') return
+  const { status, signOut } = useAppStore.getState()
+  const token = getAuthToken()
+  if (status !== 'anonymous' && (!token || isTokenExpired(token))) signOut()
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', signOutIfTokenExpired)
+  window.addEventListener('focus', signOutIfTokenExpired)
+}
